@@ -1,0 +1,330 @@
+{
+  "sumber": {
+    "dataset": "Global Mangrove Watch (GMW) v4.1.12",
+    "versi": "4.1.12",
+    "tahun": [
+      2020,
+      2024
+    ],
+    "resolusi": "30 m",
+    "lisensi": "CC BY 4.0",
+    "url": "https://zenodo.org/records/21346457",
+    "batas_wilayah": "GADM 4.1 level 2 (kabupaten/kota)",
+    "proyeksi_luas": "EPSG:6933 (equal-area)",
+    "definisi_klaster": "Komponen poligon yang terhubung; luas minimal 0.09 ha"
+  },
+  "wilayah": "Pulau Jawa",
+  "provinsi": [
+    "Banten",
+    "DI Yogyakarta",
+    "DKI Jakarta",
+    "Jawa Barat",
+    "Jawa Tengah",
+    "Jawa Timur"
+  ],
+  "karbon": {
+    "status": "Estimasi dengan faktor default (biomassa atas permukaan; akar dan SOC tidak termasuk)",
+    "kolam": "Biomassa atas permukaan saja; akar (belowground) dan SOC tidak termasuk",
+    "serapan_referensi": "Murray et al. 2011, dikutip Dawi et al. 2025",
+    "catatan": "Faktor diterapkan seragam pada luas tutupan, bukan hasil pengukuran per klaster. Angka bersifat indikatif dan belum divalidasi lapangan.",
+    "faktor_biomassa_tC_per_ha": 197.44,
+    "faktor_biomassa_tCO2e_per_ha": 723.95,
+    "faktor_serapan_tCO2e_per_ha_tahun": 8.0,
+    "konversi_c_ke_co2e": "44/12",
+    "jumlah_plot": 6,
+    "plot_tC_per_ha": {
+      "Teluk Jakarta (Dawi et al. 2025)": [
+        262.59,
+        193.25,
+        96.17,
+        171.73
+      ],
+      "Bekasi (Purwangka et al. 2026)": [
+        256.75,
+        204.15
+      ]
+    },
+    "referensi": [
+      {
+        "judul": "Potensi Karbon Biru (Blue Carbon) Ekosistem Mangrove di Teluk Jakarta untuk Mitigasi Perubahan Iklim",
+        "penulis": "Dawi, M.R.S., Sulistiono, Kamal, M.M. (2025)",
+        "publikasi": "ILMU KELAUTAN: Indonesian Journal of Marine Sciences 30(3):475-484",
+        "file": "Potensi Karbon Biru Ekosistem Mangrove di Teluk Jakarta.pdf"
+      },
+      {
+        "judul": "Estimasi Stok Karbon Biomassa Atas Permukaan pada Ekosistem Mangrove di Kawasan Pusat Restorasi dan Pembelajaran Mangrove Segarajaya, Tarumajaya, Kabupaten Bekasi",
+        "penulis": "Purwangka, F. et al. (2026)",
+        "publikasi": "Buletin Oseanografi Marina 15(3):425-436",
+        "file": "81642-299513-1-PB.pdf"
+      }
+    ],
+    "soc": {
+      "status": "Belum diverifikasi; tidak dihitung (# TODO VERIFIKASI)",
+      "catatan": "Kedua studi di atas mengukur karbon biomassa (di atas permukaan). Komponen Soil Organic Carbon (SOC) belum memiliki faktor terverifikasi di proyek ini, sehingga tidak dimasukkan ke total cadangan karbon."
+    }
+  },
+  "tahun": {
+    "2020": {
+      "luas_total_ha": 28990.04,
+      "jumlah_klaster": 7476,
+      "luas_per_kabupaten_ha": {
+        "Cilacap": 9424.64,
+        "Banyuwangi": 2512.82,
+        "Pandeglang": 1821.96,
+        "Bangkalan": 1587.81,
+        "Subang": 1535.85,
+        "Sidoarjo": 1464.38,
+        "Gresik": 1367.61,
+        "Indramayu": 966.51,
+        "Bekasi": 929.79,
+        "Demak": 927.74,
+        "Jepara": 681.33,
+        "Sampang": 649.57,
+        "Sumenep": 530.89,
+        "Surabaya": 508.06,
+        "Pasuruan": 446.75,
+        "Probolinggo": 431.83,
+        "Ciamis": 386.64,
+        "Situbondo": 384.93,
+        "Serang": 365.0,
+        "Pamekasan": 356.38,
+        "Brebes": 252.82,
+        "Karawang": 229.64,
+        "Kota Semarang": 151.65,
+        "Jakarta Utara": 122.72,
+        "Tangerang": 98.36,
+        "Kota Pasuruan": 86.81,
+        "Kendal": 73.76,
+        "Pati": 71.0,
+        "Malang": 70.74,
+        "Cirebon": 70.45,
+        "Lamongan": 53.86,
+        "Kota Serang": 52.89,
+        "Pemalang": 52.71,
+        "Kota Probolinggo": 43.81,
+        "Kepulauan Seribu": 42.62,
+        "Trenggalek": 39.1,
+        "Kebumen": 25.76,
+        "Garut": 25.76,
+        "Purworejo": 23.38,
+        "Tuban": 18.82,
+        "Cilegon": 18.52,
+        "Jember": 16.05,
+        "Rembang": 12.48,
+        "Pekalongan": 12.25,
+        "Batang": 8.25,
+        "Lebak": 7.9,
+        "Kota Pekalongan": 7.81,
+        "Tegal": 6.93,
+        "Kota Tegal": 4.37,
+        "Lumajang": 3.8,
+        "Banyumas": 1.68,
+        "Kota Cirebon": 1.5,
+        "Tasikmalaya": 1.33
+      },
+      "cadangan_karbon_biomassa_tco2e": 20987308.87,
+      "serapan_tahunan_tco2e": 231920.33,
+      "luas_per_provinsi_ha": {
+        "Jawa Tengah": 11738.58,
+        "Jawa Timur": 10574.03,
+        "Jawa Barat": 4147.47,
+        "Banten": 2364.62,
+        "DKI Jakarta": 165.34
+      },
+      "karbon_per_provinsi_tco2e": {
+        "Jawa Tengah": 8498090.44,
+        "Jawa Timur": 7655201.58,
+        "Jawa Barat": 3002477.96,
+        "Banten": 1711846.82,
+        "DKI Jakarta": 119692.07
+      },
+      "top8_kabupaten": [
+        {
+          "kabupaten": "Cilacap",
+          "provinsi": "Jawa Tengah",
+          "luas_ha": 9424.64,
+          "cadangan_karbon_tco2e": 6822968.13
+        },
+        {
+          "kabupaten": "Banyuwangi",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 2512.82,
+          "cadangan_karbon_tco2e": 1819156.04
+        },
+        {
+          "kabupaten": "Pandeglang",
+          "provinsi": "Banten",
+          "luas_ha": 1821.96,
+          "cadangan_karbon_tco2e": 1319007.94
+        },
+        {
+          "kabupaten": "Bangkalan",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1587.81,
+          "cadangan_karbon_tco2e": 1149495.05
+        },
+        {
+          "kabupaten": "Subang",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1535.85,
+          "cadangan_karbon_tco2e": 1111878.61
+        },
+        {
+          "kabupaten": "Sidoarjo",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1464.38,
+          "cadangan_karbon_tco2e": 1060137.9
+        },
+        {
+          "kabupaten": "Gresik",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1367.61,
+          "cadangan_karbon_tco2e": 990081.26
+        },
+        {
+          "kabupaten": "Indramayu",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 966.51,
+          "cadangan_karbon_tco2e": 699704.91
+        }
+      ]
+    },
+    "2024": {
+      "luas_total_ha": 32330.91,
+      "jumlah_klaster": 8952,
+      "luas_per_kabupaten_ha": {
+        "Cilacap": 9654.72,
+        "Banyuwangi": 2568.0,
+        "Subang": 1831.03,
+        "Bangkalan": 1802.34,
+        "Pandeglang": 1793.35,
+        "Sidoarjo": 1647.27,
+        "Gresik": 1551.0,
+        "Indramayu": 1334.46,
+        "Demak": 1267.62,
+        "Bekasi": 1123.53,
+        "Sampang": 755.11,
+        "Jepara": 695.12,
+        "Sumenep": 594.66,
+        "Surabaya": 530.3,
+        "Probolinggo": 506.99,
+        "Pasuruan": 489.59,
+        "Brebes": 469.87,
+        "Serang": 466.44,
+        "Situbondo": 418.72,
+        "Ciamis": 377.96,
+        "Pamekasan": 357.15,
+        "Karawang": 261.42,
+        "Tangerang": 216.11,
+        "Cirebon": 215.45,
+        "Kota Semarang": 200.42,
+        "Pemalang": 144.65,
+        "Jakarta Utara": 134.37,
+        "Kendal": 114.32,
+        "Pati": 103.12,
+        "Kota Pasuruan": 90.32,
+        "Malang": 74.57,
+        "Kota Serang": 70.43,
+        "Lamongan": 58.91,
+        "Kota Probolinggo": 44.19,
+        "Kepulauan Seribu": 43.16,
+        "Pekalongan": 42.0,
+        "Kebumen": 40.49,
+        "Trenggalek": 39.9,
+        "Garut": 27.6,
+        "Kota Tegal": 26.13,
+        "Purworejo": 25.77,
+        "Tuban": 19.7,
+        "Jember": 17.73,
+        "Rembang": 15.04,
+        "Batang": 14.47,
+        "Tegal": 12.07,
+        "Cilegon": 10.69,
+        "Lebak": 9.23,
+        "Kota Pekalongan": 8.88,
+        "Lumajang": 7.34,
+        "Tasikmalaya": 3.81,
+        "Kota Cirebon": 2.57,
+        "Banyumas": 0.8
+      },
+      "cadangan_karbon_biomassa_tco2e": 23405832.97,
+      "serapan_tahunan_tco2e": 258647.3,
+      "luas_per_provinsi_ha": {
+        "Jawa Tengah": 12835.48,
+        "Jawa Timur": 11573.81,
+        "Jawa Barat": 5177.83,
+        "Banten": 2566.26,
+        "DKI Jakarta": 177.53
+      },
+      "karbon_per_provinsi_tco2e": {
+        "Jawa Tengah": 9292141.95,
+        "Jawa Timur": 8378986.11,
+        "Jawa Barat": 3748365.74,
+        "Banten": 1857821.12,
+        "DKI Jakarta": 128518.05
+      },
+      "top8_kabupaten": [
+        {
+          "kabupaten": "Cilacap",
+          "provinsi": "Jawa Tengah",
+          "luas_ha": 9654.72,
+          "cadangan_karbon_tco2e": 6989534.54
+        },
+        {
+          "kabupaten": "Banyuwangi",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 2568.0,
+          "cadangan_karbon_tco2e": 1859103.6
+        },
+        {
+          "kabupaten": "Subang",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1831.03,
+          "cadangan_karbon_tco2e": 1325574.17
+        },
+        {
+          "kabupaten": "Bangkalan",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1802.34,
+          "cadangan_karbon_tco2e": 1304804.04
+        },
+        {
+          "kabupaten": "Pandeglang",
+          "provinsi": "Banten",
+          "luas_ha": 1793.35,
+          "cadangan_karbon_tco2e": 1298295.73
+        },
+        {
+          "kabupaten": "Sidoarjo",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1647.27,
+          "cadangan_karbon_tco2e": 1192541.12
+        },
+        {
+          "kabupaten": "Gresik",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1551.0,
+          "cadangan_karbon_tco2e": 1122846.45
+        },
+        {
+          "kabupaten": "Indramayu",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1334.46,
+          "cadangan_karbon_tco2e": 966082.32
+        }
+      ]
+    }
+  },
+  "perubahan_2020_2024": {
+    "luas_ha": 3340.87,
+    "luas_persen": 11.52,
+    "karbon_biomassa_tco2e": 2418524.1,
+    "catatan": "Satu sumber yang sama (GMW v4.1.12). Status klaster turunan dari perubahan luas kabupaten, bukan penilaian kondisi lapangan."
+  },
+  "pembanding_resmi": {
+    "PMN_2024_Indonesia_ha": 3440464,
+    "sumber": "Kepmenhut No. 594/2025 Lampiran II",
+    "url": "https://sigap.kehutanan.go.id/sigap-admin-2026/files/pages/keputusan-menteri-kehutanan-ri-nomor-594-tahun-2025-peta-mangrove-nasional-tahun-2024.pdf",
+    "catatan": "Angka nasional, ditampilkan terpisah; tidak digabung dengan angka GMW dan bukan angka Pulau Jawa."
+  }
+}

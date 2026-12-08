@@ -1,0 +1,21 @@
+# Dependensi & build
+node_modules/
+dist/
+*.tsbuildinfo
+.pnpm-store/
+
+# Data mentah GMW/GADM (~1,6 GB setelah diekstraksi): jangan di-push ke GitHub.
+# Unduh ulang dengan: python -m scripts.download_raw_data
+data/raw/
+
+# Cache Python & artefak tool
+.venv/
+venv/
+__pycache__/
+*.pyc
+.playwright-cli/
+*.log
+.DS_Store
+
+# Catatan prompt lokal (tidak ikut di-push)
+docs/stitch_ui_prompt.md

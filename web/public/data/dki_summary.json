@@ -1,0 +1,49 @@
+{
+  "sumber": {
+    "dataset": "Global Mangrove Watch (GMW) v4.1.12",
+    "versi": "4.1.12",
+    "tahun": [
+      2020,
+      2024
+    ],
+    "resolusi": "30 m",
+    "lisensi": "CC BY 4.0",
+    "url": "https://zenodo.org/records/21346457",
+    "batas_wilayah": "GADM 4.1 level 2 (kabupaten/kota)",
+    "proyeksi_luas": "EPSG:6933 (equal-area)",
+    "definisi_klaster": "Komponen poligon yang terhubung; luas minimal 0.09 ha"
+  },
+  "wilayah": "DKI Jakarta",
+  "tahun": {
+    "2020": {
+      "luas_total_ha": 165.34,
+      "jumlah_klaster": 55,
+      "luas_per_kabupaten_ha": {
+        "Jakarta Utara": 122.72,
+        "Kepulauan Seribu": 42.62
+      },
+      "luas_kepulauan_seribu_ha": 42.62
+    },
+    "2024": {
+      "luas_total_ha": 177.53,
+      "jumlah_klaster": 47,
+      "luas_per_kabupaten_ha": {
+        "Jakarta Utara": 134.37,
+        "Kepulauan Seribu": 43.16
+      },
+      "luas_kepulauan_seribu_ha": 43.16
+    }
+  },
+  "perubahan_2020_2024": {
+    "luas_ha": 12.19,
+    "persen": 7.37,
+    "catatan": "Satu sumber yang sama untuk kedua tahun (GMW v4.1.12)"
+  },
+  "pembanding_resmi": {
+    "PMN_2024_DKI_eksisting_ha": 608,
+    "PMN_2024_DKI_potensi_ha": 39,
+    "sumber": "Kepmenhut No. 594/2025 Lampiran II",
+    "url": "https://sigap.kehutanan.go.id/sigap-admin-2026/files/pages/keputusan-menteri-kehutanan-ri-nomor-594-tahun-2025-peta-mangrove-nasional-tahun-2024.pdf",
+    "catatan": "Ditampilkan terpisah; tidak digabung dengan angka GMW"
+  }
+}

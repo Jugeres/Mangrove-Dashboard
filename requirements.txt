@@ -1,0 +1,9 @@
+# Versi yang terpasang dan teruji di mesin Afzal (20 November 2026).
+# geopandas/shapely/pyogrio : pipeline build_inventory_data.py (baca .gpkg, hitung luas)
+# pyproj                    : dependensi proyeksi EPSG:6933 (lewat geopandas)
+# requests                  : scripts/download_raw_data.py (unduh GMW/GADM)
+geopandas==1.2.0
+shapely==2.2.0
+pyogrio==0.13.0
+pyproj==3.8.0
+requests==2.34.2
