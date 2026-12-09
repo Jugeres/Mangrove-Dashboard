@@ -33,6 +33,7 @@ type Summary = {
   wilayah: string;
   provinsi: string[];
   karbon: Karbon;
+  tahun?: Record<string, unknown>;
 };
 
 type Props = {
@@ -84,6 +85,16 @@ const fmt = (n: number, digits = 2) =>
 
 const tanda = (n: number, digits = 2) =>
   `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmt(Math.abs(n), digits)}`;
+
+// 2020-2025 -> "2020–2025"; tahun terpisah -> "2020, 2024".
+const rentangTahun = (tahun?: number[]) => {
+  if (!tahun?.length) return "2020–2025";
+  const urut = [...tahun].sort((a, b) => a - b);
+  const berurutan = urut.every((t, i) => i === 0 || t === urut[i - 1] + 1);
+  return berurutan && urut.length > 1
+    ? `${urut[0]}–${urut[urut.length - 1]}`
+    : urut.join(", ");
+};
 
 // Peta dasar gelap memakai tile OSM yang digelapkan lewat paint property MapLibre.
 // Tidak ada API key, tidak ada layanan berlangganan.
@@ -188,6 +199,7 @@ export default function App() {
   const peta = useRef<maplibregl.Map | null>(null);
   const popup = useRef<maplibregl.Popup | null>(null);
   const popupEl = useRef<HTMLDivElement | null>(null);
+  const dimuat = useRef<Set<Tahun>>(new Set());
 
   const [tahun, setTahun] = useState<Tahun>(2024);
   const [provinsi, setProvinsi] = useState("");
@@ -208,7 +220,8 @@ export default function App() {
     2025: null,
   });
   const [petaSiap, setPetaSiap] = useState(false);
-  const [memuat, setMuat] = useState(true);
+  const [ringkasSiap, setRingkasSiap] = useState(false);
+  const [memuatTahun, setMemuatTahun] = useState<Tahun | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [klik, setKlik] = useState<Klik | null>(null);
   const [terlipat, setTerlipat] = useState(false);
@@ -331,33 +344,37 @@ export default function App() {
         setBatas(b);
       } catch (e: unknown) {
         if (!batal) setError(String(e));
+      } finally {
+        if (!batal) setRingkasSiap(true);
       }
-
-      const hasil: Record<Tahun, FC | null> = {
-        2020: null,
-        2021: null,
-        2022: null,
-        2023: null,
-        2024: null,
-        2025: null,
-      };
-      await Promise.all(
-        TAHUN.map(async (y) => {
-          try {
-            hasil[y] = await ambilJson<FC>(`/data/java_mangrove_${y}.geojson`);
-          } catch {
-            hasil[y] = null;
-          }
-        }),
-      );
-      if (batal) return;
-      setData(hasil);
-      setMuat(false);
     };
     void muat();
     return () => {
       batal = true;
     };
+  }, []);
+
+  // Muat data tahun terpilih sesuai permintaan (lazy), lalu simpan di cache.
+  // Dengan 6 tahun (~10 MB/tahun), memuat semuanya di awal terlalu berat.
+  useEffect(() => {
+    if (dimuat.current.has(tahun)) return;
+    dimuat.current.add(tahun);
+    setMemuatTahun(tahun);
+    ambilJson<FC>(`/data/java_mangrove_${tahun}.geojson`)
+      .then((fc) => setData((d) => ({ ...d, [tahun]: fc })))
+      .catch(() => setData((d) => ({ ...d, [tahun]: null })))
+      .finally(() => setMemuatTahun((cur) => (cur === tahun ? null : cur)));
+  }, [tahun]);
+
+  // Baseline pembanding panel "Perubahan 2020 ke 2024" dimuat di belakang layar.
+  useEffect(() => {
+    for (const y of [2020, 2024] as Tahun[]) {
+      if (dimuat.current.has(y)) continue;
+      dimuat.current.add(y);
+      ambilJson<FC>(`/data/java_mangrove_${y}.geojson`)
+        .then((fc) => setData((d) => ({ ...d, [y]: fc })))
+        .catch(() => setData((d) => ({ ...d, [y]: null })));
+    }
   }, []);
 
   const geojson = data[tahun];
@@ -440,6 +457,14 @@ export default function App() {
   const maksTop = top8.length ? top8[0][1] : 1;
   const wilayahAktif = provinsi || "Seluruh Pulau Jawa";
   const adaData = Boolean(data[tahun]);
+  const memuat = !ringkasSiap || memuatTahun === tahun;
+  const tahunTersedia = useMemo(
+    () =>
+      summary?.tahun
+        ? new Set(Object.keys(summary.tahun).map((k) => Number(k) as Tahun))
+        : null,
+    [summary],
+  );
   const n = (v: string) => (adaData ? v : "—");
 
   const tutupDetail = () => {
@@ -558,11 +583,14 @@ export default function App() {
             onChange={(e) => gantiTahun(Number(e.target.value) as Tahun)}
             className="mt-1.5 w-full rounded border border-[#35453F] bg-[#0C1513] px-2.5 py-1.5 text-[12px] text-[#EFF4F1] outline-none focus:border-[#E4573D]"
           >
-            {TAHUN.map((y) => (
-              <option key={y} value={y}>
-                {data[y] ? String(y) : `${y} (belum ada data)`}
-              </option>
-            ))}
+            {TAHUN.map((y) => {
+              const ada = tahunTersedia ? tahunTersedia.has(y) : true;
+              return (
+                <option key={y} value={y}>
+                  {ada ? String(y) : `${y} (belum ada data)`}
+                </option>
+              );
+            })}
           </select>
         </div>
 
@@ -598,7 +626,7 @@ export default function App() {
           <p className="font-medium text-[#A9BDB4]">Sumber &amp; batasan data</p>
           <p>
             {summary?.sumber.dataset ?? "Global Mangrove Watch (GMW) v4.1.12"} ·{" "}
-            {summary?.sumber.tahun?.join(" & ") ?? "2020 & 2024"}
+            {rentangTahun(summary?.sumber.tahun)}
           </p>
           <p>Zenodo 21346457 · CC BY 4.0 · citra 30 m · batas GADM 4.1 level 2</p>
           <p>
@@ -659,7 +687,7 @@ export default function App() {
           ))}
           {!top8.length && (
             <p className="text-[11px] text-[#8FA49B]">
-              {adaData ? "Memuat data…" : "Belum ada data untuk tahun ini"}
+              {memuat ? "Memuat data…" : "Belum ada data untuk tahun ini"}
             </p>
           )}
         </div>
