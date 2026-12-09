@@ -19,3 +19,6 @@ __pycache__/
 
 # Catatan prompt lokal (tidak ikut di-push)
 docs/stitch_ui_prompt.md
+
+# Folder kerja agent FigCraft (MCP) — mockup & ekspor sementara, jangan di-commit
+.figcraft-agent/
