@@ -4,7 +4,7 @@ dist/
 *.tsbuildinfo
 .pnpm-store/
 
-# Data mentah GMW/GADM (~1,6 GB setelah diekstraksi): jangan di-push ke GitHub.
+# Data mentah GMW/GADM (~5,2 GB setelah diekstraksi): jangan di-push ke GitHub.
 # Unduh ulang dengan: python -m scripts.download_raw_data
 data/raw/
 

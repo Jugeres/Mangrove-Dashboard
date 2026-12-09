@@ -2,20 +2,22 @@
 """Bangun data inventori mangrove untuk dashboard (DKI + Pulau Jawa).
 
 Input data mentah disimpan di folder repo ini (diabaikan oleh Git):
-  - data/raw/_gmw_v4112_2020.gpkg
-  - data/raw/_gmw_v4112_2024.gpkg
+  - data/raw/_gmw_v4112_2020.gpkg ... _gmw_v4112_2025.gpkg
   - data/raw/_gadm/gadm41_IDN_2.json
 
 Kalau belum ada, jalankan: python -m scripts.download_raw_data
 
+Cara menjalankan:
+  python -m scripts.build_inventory_data          # semua tahun 2020-2025
+  python -m scripts.build_inventory_data 2021     # hanya tahun tertentu (uji cepat)
+  python -m scripts.build_inventory_data --out <dir>   # tulis ke folder lain
+
 Output DKI (MVP lama, dipertahankan):
-  - web/public/data/dki_mangrove_2020.geojson
-  - web/public/data/dki_mangrove_2024.geojson
+  - web/public/data/dki_mangrove_<tahun>.geojson  (2020-2025)
   - web/public/data/dki_summary.json
 
 Output Pulau Jawa (6 provinsi):
-  - web/public/data/java_mangrove_2020.geojson
-  - web/public/data/java_mangrove_2024.geojson
+  - web/public/data/java_mangrove_<tahun>.geojson  (2020-2025)
   - web/public/data/java_batas_provinsi.geojson
   - web/public/data/java_summary.json
 
@@ -33,6 +35,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import warnings
 from pathlib import Path
 
@@ -50,7 +53,7 @@ OUT = ROOT / "web" / "public" / "data"
 BBOX = (106.2, -6.8, 107.3, -5.8)          # DKI Jakarta + sekitarnya
 BBOX_JAWA = (105.0, -9.0, 114.6, -5.7)     # 6 provinsi Jawa + laut sekitar
 MIN_CLUSTER_HA = 0.09                      # ~1 piksel GMW 30 m x 30 m
-TAHUN = (2020, 2024)
+TAHUN = (2020, 2021, 2022, 2023, 2024, 2025)
 
 # NAME_1 di GADM 4.1 -> (nama tampilan, kode klaster)
 PROVINSI_JAWA = {
@@ -313,51 +316,119 @@ def tulis_ringkasan(path: Path, isi: dict) -> None:
     print(f"[ok] {path.name}")
 
 
-def jalankan_dki() -> None:
-    """MVP lama: DKI Jakarta, dipertahankan agar referensi existing tidak rusak."""
-    kab = batas_dki()
-    prov = kab.geometry.union_all()
-    prov_eq = gpd.GeoSeries([prov], crs=4326).to_crs(6933).iloc[0]
-    kab_eq = kab.to_crs(6933)
+def proses_dki(
+    mg_eq: gpd.GeoDataFrame,
+    prov_eq,
+    kab_eq: gpd.GeoDataFrame,
+    kab: gpd.GeoDataFrame,
+    tahun: int,
+) -> dict:
+    """Proses satu tahun untuk DKI Jakarta, tulis GeoJSON, kembalikan statistik."""
+    gdf = klaster_dki(mg_eq, prov_eq, kab_eq, kab, tahun)
+    gdf.to_file(OUT / f"dki_mangrove_{tahun}.geojson", driver="GeoJSON")
+    stat = ringkas(gdf, "kabupaten")
+    stat["luas_kepulauan_seribu_ha"] = round(
+        float(stat["luas_per_kabupaten_ha"].get("Kepulauan Seribu", 0)), 2
+    )
+    print(
+        f"[ok] dki_mangrove_{tahun}.geojson: {len(gdf)} klaster, "
+        f"{stat['luas_total_ha']:,.2f} ha"
+    )
+    return stat
 
-    ringkasan = {"sumber": SUMBER, "wilayah": "DKI Jakarta", "tahun": {}}
-    for tahun in TAHUN:
-        mg_eq = baca_gmw(tahun, BBOX)
-        gdf = klaster_dki(mg_eq, prov_eq, kab_eq, kab, tahun)
-        gdf.to_file(OUT / f"dki_mangrove_{tahun}.geojson", driver="GeoJSON")
-        stat = ringkas(gdf, "kabupaten")
-        stat["luas_kepulauan_seribu_ha"] = round(
-            float(stat["luas_per_kabupaten_ha"].get("Kepulauan Seribu", 0)), 2
+
+def proses_java(
+    mg_eq: gpd.GeoDataFrame,
+    kab: gpd.GeoDataFrame,
+    kab_eq: gpd.GeoDataFrame,
+    tahun: int,
+) -> dict:
+    """Proses satu tahun untuk Pulau Jawa, tulis GeoJSON, kembalikan statistik."""
+    gdf = klaster_java(mg_eq, kab, kab_eq, tahun)
+    gdf.to_file(OUT / f"java_mangrove_{tahun}.geojson", driver="GeoJSON")
+    stat = ringkas(gdf, "kabupaten")
+    print(
+        f"[ok] java_mangrove_{tahun}.geojson: {len(gdf)} klaster | "
+        f"{stat['luas_total_ha']:,.2f} ha | "
+        f"{stat['cadangan_karbon_biomassa_tco2e'] / 1e6:,.3f} MtCO2e"
+    )
+    return stat
+
+
+def terapkan_status_java(tahun_list: tuple[int, ...], ringkasan: dict) -> None:
+    """Label status klaster per kabupaten (heuristik perubahan 2020 -> 2024).
+
+    Ini turunan dari perubahan luas kabupaten, BUKAN penilaian kondisi lapangan.
+    Dilewati bila data 2020 dan 2024 tidak keduanya diproses.
+    """
+    tahun_tersedia = {int(t) for t in ringkasan["tahun"]}
+    if not {2020, 2024} <= tahun_tersedia:
+        print("[lewati] status klaster butuh data 2020 & 2024")
+        return
+    per_kab = {
+        t: ringkasan["tahun"][str(t)]["luas_per_kabupaten_ha"] for t in (2020, 2024)
+    }
+    semua_kab = set(per_kab[2020]) | set(per_kab[2024])
+    status_kab = {
+        nama: (
+            "Prioritas Restorasi"
+            if per_kab[2024].get(nama, 0) < per_kab[2020].get(nama, 0)
+            else "Konservasi"
         )
-        ringkasan["tahun"][str(tahun)] = stat
-        print(f"[ok] dki_mangrove_{tahun}.geojson: {len(gdf)} klaster, {stat['luas_total_ha']:,.2f} ha")
-
-    a = ringkasan["tahun"]["2020"]["luas_total_ha"]
-    b = ringkasan["tahun"]["2024"]["luas_total_ha"]
-    ringkasan["perubahan_2020_2024"] = {
-        "luas_ha": round(b - a, 2),
-        "persen": round((b - a) / a * 100, 2) if a else None,
-        "catatan": "Satu sumber yang sama untuk kedua tahun (GMW v4.1.12)",
+        for nama in semua_kab
     }
-    ringkasan["pembanding_resmi"] = {
-        "PMN_2024_DKI_eksisting_ha": 608,
-        "PMN_2024_DKI_potensi_ha": 39,
-        "sumber": "Kepmenhut No. 594/2025 Lampiran II",
-        "url": "https://sigap.kehutanan.go.id/sigap-admin-2026/files/pages/keputusan-menteri-kehutanan-ri-nomor-594-tahun-2025-peta-mangrove-nasional-tahun-2024.pdf",
-        "catatan": "Ditampilkan terpisah; tidak digabung dengan angka GMW",
-    }
-    tulis_ringkasan(OUT / "dki_summary.json", ringkasan)
+    for tahun in tahun_list:
+        path = OUT / f"java_mangrove_{tahun}.geojson"
+        gdf = gpd.read_file(path, engine="pyogrio")
+        gdf["status"] = gdf["kabupaten"].map(status_kab).fillna("Konservasi")
+        gdf.to_file(path, driver="GeoJSON")
+        del gdf
+    print(f"[ok] status klaster diterapkan ke {len(tahun_list)} tahun")
 
 
-def jalankan_java() -> None:
-    """Pulau Jawa: 6 provinsi + metrik Blue Carbon."""
-    kab = batas_java()
-    kab_eq = kab.to_crs(6933)
-    print("Provinsi:", ", ".join(sorted(kab["provinsi"].unique())))
+def argumen() -> tuple[tuple[int, ...], Path]:
+    """Baca argumen CLI: daftar tahun (opsional) dan --out <dir> (opsional)."""
+    tahun: list[int] = []
+    out = OUT
+    args = sys.argv[1:]
+    i = 0
+    while i < len(args):
+        if args[i] == "--out" and i + 1 < len(args):
+            out = Path(args[i + 1]).resolve()
+            i += 2
+            continue
+        if args[i].isdigit():
+            tahun.append(int(args[i]))
+        i += 1
+    dipilih = tuple(tahun) if tahun else TAHUN
+    tidak_dikenal = [t for t in dipilih if t not in TAHUN]
+    if tidak_dikenal:
+        raise SystemExit(
+            f"Tahun tidak dikenal: {tidak_dikenal}. Pilihan: {list(TAHUN)}"
+        )
+    return dipilih, out
+
+
+def main() -> None:
+    global OUT
+    tahun_list, out = argumen()
+    OUT = out
+    OUT.mkdir(parents=True, exist_ok=True)
+    print(f"Tahun diproses: {', '.join(map(str, tahun_list))}")
+
+    # --- Batas wilayah (sekali saja) ---
+    kab_dki = batas_dki()
+    prov_dki = kab_dki.geometry.union_all()
+    prov_dki_eq = gpd.GeoSeries([prov_dki], crs=4326).to_crs(6933).iloc[0]
+    kab_dki_eq = kab_dki.to_crs(6933)
+
+    kab_java = batas_java()
+    kab_java_eq = kab_java.to_crs(6933)
+    print("Provinsi:", ", ".join(sorted(kab_java["provinsi"].unique())))
 
     # Batas provinsi untuk layer administrasi & fitBounds di peta.
     batas_prov = (
-        kab.dissolve(by="provinsi", as_index=False)
+        kab_java.dissolve(by="provinsi", as_index=False)
         .assign(kode=lambda d: d["provinsi"].map(
             {v[0]: v[1] for v in PROVINSI_JAWA.values()}
         ))
@@ -366,60 +437,67 @@ def jalankan_java() -> None:
     batas_prov.to_file(OUT / "java_batas_provinsi.geojson", driver="GeoJSON")
     print(f"[ok] java_batas_provinsi.geojson: {len(batas_prov)} provinsi")
 
-    gdf_tahun: dict[int, gpd.GeoDataFrame] = {}
-    ringkasan = {
-        "sumber": SUMBER,
+    sumber = {**SUMBER, "tahun": list(tahun_list)}
+    ringkasan_dki: dict = {"sumber": sumber, "wilayah": "DKI Jakarta", "tahun": {}}
+    ringkasan_java: dict = {
+        "sumber": sumber,
         "wilayah": "Pulau Jawa",
-        "provinsi": sorted(kab["provinsi"].unique().tolist()),
+        "provinsi": sorted(kab_java["provinsi"].unique().tolist()),
         "karbon": KARBON_SUMBER,
         "tahun": {},
     }
 
-    for tahun in TAHUN:
+    for tahun in tahun_list:
+        # Satu pembacaan GPKG per tahun, dipakai ulang untuk DKI dan Jawa.
         mg_eq = baca_gmw(tahun, BBOX_JAWA)
-        gdf = klaster_java(mg_eq, kab, kab_eq, tahun)
-        gdf_tahun[tahun] = gdf
-        gdf.to_file(OUT / f"java_mangrove_{tahun}.geojson", driver="GeoJSON")
-        ringkasan["tahun"][str(tahun)] = ringkas(gdf, "kabupaten")
-        stat = ringkasan["tahun"][str(tahun)]
-        print(
-            f"[ok] java_mangrove_{tahun}.geojson: {len(gdf)} klaster | "
-            f"{stat['luas_total_ha']:,.2f} ha | "
-            f"{stat['cadangan_karbon_biomassa_tco2e'] / 1e6:,.3f} MtCO2e"
+        ringkasan_dki["tahun"][str(tahun)] = proses_dki(
+            mg_eq, prov_dki_eq, kab_dki_eq, kab_dki, tahun
         )
+        ringkasan_java["tahun"][str(tahun)] = proses_java(
+            mg_eq, kab_java, kab_java_eq, tahun
+        )
+        del mg_eq
 
-    # Status klaster: turunan dari perubahan luas kabupaten 2020 -> 2024.
-    # Ini heuristik perubahan luas, BUKAN data kondisi lapangan.
-    per_kab = {
-        tahun: ringkasan["tahun"][str(tahun)]["luas_per_kabupaten_ha"]
-        for tahun in TAHUN
-    }
-    semua_kab = set(per_kab[2020]) | set(per_kab[2024])
-    status_kab = {
-        nama: ("Prioritas Restorasi"
-               if per_kab[2024].get(nama, 0) < per_kab[2020].get(nama, 0)
-               else "Konservasi")
-        for nama in semua_kab
-    }
-    for tahun in TAHUN:
-        gdf = gdf_tahun[tahun]
-        gdf["status"] = gdf["kabupaten"].map(status_kab).fillna("Konservasi")
-        gdf.to_file(OUT / f"java_mangrove_{tahun}.geojson", driver="GeoJSON")
+    terapkan_status_java(tahun_list, ringkasan_java)
 
-    a = ringkasan["tahun"]["2020"]
-    b = ringkasan["tahun"]["2024"]
-    d_luas = b["luas_total_ha"] - a["luas_total_ha"]
-    d_karbon = b["cadangan_karbon_biomassa_tco2e"] - a["cadangan_karbon_biomassa_tco2e"]
-    ringkasan["perubahan_2020_2024"] = {
-        "luas_ha": round(d_luas, 2),
-        "luas_persen": round(d_luas / a["luas_total_ha"] * 100, 2) if a["luas_total_ha"] else None,
-        "karbon_biomassa_tco2e": round(d_karbon, 2),
-        "catatan": (
-            "Satu sumber yang sama (GMW v4.1.12). Status klaster turunan dari "
-            "perubahan luas kabupaten, bukan penilaian kondisi lapangan."
-        ),
+    # --- Ringkasan DKI Jakarta ---
+    if {"2020", "2024"} <= set(ringkasan_dki["tahun"]):
+        a = ringkasan_dki["tahun"]["2020"]["luas_total_ha"]
+        b = ringkasan_dki["tahun"]["2024"]["luas_total_ha"]
+        ringkasan_dki["perubahan_2020_2024"] = {
+            "luas_ha": round(b - a, 2),
+            "persen": round((b - a) / a * 100, 2) if a else None,
+            "catatan": "Satu sumber yang sama untuk kedua tahun (GMW v4.1.12)",
+        }
+    ringkasan_dki["pembanding_resmi"] = {
+        "PMN_2024_DKI_eksisting_ha": 608,
+        "PMN_2024_DKI_potensi_ha": 39,
+        "sumber": "Kepmenhut No. 594/2025 Lampiran II",
+        "url": "https://sigap.kehutanan.go.id/sigap-admin-2026/files/pages/keputusan-menteri-kehutanan-ri-nomor-594-tahun-2025-peta-mangrove-nasional-tahun-2024.pdf",
+        "catatan": "Ditampilkan terpisah; tidak digabung dengan angka GMW",
     }
-    ringkasan["pembanding_resmi"] = {
+    tulis_ringkasan(OUT / "dki_summary.json", ringkasan_dki)
+
+    # --- Ringkasan Pulau Jawa ---
+    if {"2020", "2024"} <= set(ringkasan_java["tahun"]):
+        a = ringkasan_java["tahun"]["2020"]
+        b = ringkasan_java["tahun"]["2024"]
+        d_luas = b["luas_total_ha"] - a["luas_total_ha"]
+        d_karbon = (
+            b["cadangan_karbon_biomassa_tco2e"] - a["cadangan_karbon_biomassa_tco2e"]
+        )
+        ringkasan_java["perubahan_2020_2024"] = {
+            "luas_ha": round(d_luas, 2),
+            "luas_persen": round(d_luas / a["luas_total_ha"] * 100, 2)
+            if a["luas_total_ha"]
+            else None,
+            "karbon_biomassa_tco2e": round(d_karbon, 2),
+            "catatan": (
+                "Satu sumber yang sama (GMW v4.1.12). Status klaster turunan dari "
+                "perubahan luas kabupaten, bukan penilaian kondisi lapangan."
+            ),
+        }
+    ringkasan_java["pembanding_resmi"] = {
         "PMN_2024_Indonesia_ha": 3_440_464,
         "sumber": "Kepmenhut No. 594/2025 Lampiran II",
         "url": "https://sigap.kehutanan.go.id/sigap-admin-2026/files/pages/keputusan-menteri-kehutanan-ri-nomor-594-tahun-2025-peta-mangrove-nasional-tahun-2024.pdf",
@@ -428,19 +506,12 @@ def jalankan_java() -> None:
             "dan bukan angka Pulau Jawa."
         ),
     }
-    tulis_ringkasan(OUT / "java_summary.json", ringkasan)
+    tulis_ringkasan(OUT / "java_summary.json", ringkasan_java)
 
     print("\n[faktor karbon]")
     print(f"  biomassa   : {FAKTOR_T_C_HA} tC/ha -> {FAKTOR_T_CO2E_HA} tCO2e/ha")
     print(f"  serapan    : {SERAPAN_T_CO2E_HA_TAHUN} tCO2e/ha/tahun")
     print("  SOC        : # TODO VERIFIKASI (tidak dihitung)")
-
-
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    jalankan_dki()
-    print()
-    jalankan_java()
 
 
 if __name__ == "__main__":

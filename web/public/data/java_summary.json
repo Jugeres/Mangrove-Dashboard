@@ -4,7 +4,11 @@
     "versi": "4.1.12",
     "tahun": [
       2020,
-      2024
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
     ],
     "resolusi": "30 m",
     "lisensi": "CC BY 4.0",
@@ -189,6 +193,381 @@
         }
       ]
     },
+    "2021": {
+      "luas_total_ha": 29857.61,
+      "jumlah_klaster": 7996,
+      "luas_per_kabupaten_ha": {
+        "Cilacap": 9446.98,
+        "Banyuwangi": 2554.84,
+        "Pandeglang": 1810.4,
+        "Bangkalan": 1711.21,
+        "Subang": 1578.08,
+        "Sidoarjo": 1473.88,
+        "Gresik": 1425.54,
+        "Indramayu": 1080.67,
+        "Bekasi": 972.61,
+        "Demak": 967.04,
+        "Jepara": 686.09,
+        "Sampang": 677.03,
+        "Sumenep": 564.43,
+        "Surabaya": 527.75,
+        "Pasuruan": 461.17,
+        "Probolinggo": 451.99,
+        "Situbondo": 401.37,
+        "Serang": 394.62,
+        "Ciamis": 380.86,
+        "Pamekasan": 359.23,
+        "Brebes": 333.82,
+        "Karawang": 239.67,
+        "Kota Semarang": 159.5,
+        "Tangerang": 131.7,
+        "Jakarta Utara": 125.17,
+        "Kota Pasuruan": 90.28,
+        "Cirebon": 89.71,
+        "Kendal": 80.79,
+        "Pati": 79.4,
+        "Malang": 73.95,
+        "Pemalang": 67.83,
+        "Lamongan": 56.63,
+        "Kota Serang": 54.54,
+        "Kota Probolinggo": 44.18,
+        "Kepulauan Seribu": 42.9,
+        "Trenggalek": 41.49,
+        "Kebumen": 29.73,
+        "Garut": 25.92,
+        "Purworejo": 25.77,
+        "Tuban": 18.73,
+        "Pekalongan": 18.65,
+        "Jember": 17.11,
+        "Rembang": 13.75,
+        "Cilegon": 11.67,
+        "Batang": 11.27,
+        "Kota Tegal": 10.23,
+        "Tegal": 10.12,
+        "Lebak": 8.34,
+        "Kota Pekalongan": 7.1,
+        "Lumajang": 5.84,
+        "Tasikmalaya": 2.75,
+        "Kota Cirebon": 1.68,
+        "Banyumas": 1.6
+      },
+      "cadangan_karbon_biomassa_tco2e": 21615329.84,
+      "serapan_tahunan_tco2e": 238860.88,
+      "luas_per_provinsi_ha": {
+        "Jawa Tengah": 11949.68,
+        "Jawa Timur": 10956.64,
+        "Jawa Barat": 4371.94,
+        "Banten": 2411.27,
+        "DKI Jakarta": 168.07
+      },
+      "karbon_per_provinsi_tco2e": {
+        "Jawa Tengah": 8650900.26,
+        "Jawa Timur": 7932178.41,
+        "Jawa Barat": 3164964.39,
+        "Banten": 1745617.41,
+        "DKI Jakarta": 121669.37
+      },
+      "top8_kabupaten": [
+        {
+          "kabupaten": "Cilacap",
+          "provinsi": "Jawa Tengah",
+          "luas_ha": 9446.98,
+          "cadangan_karbon_tco2e": 6839141.17
+        },
+        {
+          "kabupaten": "Banyuwangi",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 2554.84,
+          "cadangan_karbon_tco2e": 1849576.42
+        },
+        {
+          "kabupaten": "Pandeglang",
+          "provinsi": "Banten",
+          "luas_ha": 1810.4,
+          "cadangan_karbon_tco2e": 1310639.08
+        },
+        {
+          "kabupaten": "Bangkalan",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1711.21,
+          "cadangan_karbon_tco2e": 1238830.48
+        },
+        {
+          "kabupaten": "Subang",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1578.08,
+          "cadangan_karbon_tco2e": 1142451.02
+        },
+        {
+          "kabupaten": "Sidoarjo",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1473.88,
+          "cadangan_karbon_tco2e": 1067015.43
+        },
+        {
+          "kabupaten": "Gresik",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1425.54,
+          "cadangan_karbon_tco2e": 1032019.68
+        },
+        {
+          "kabupaten": "Indramayu",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1080.67,
+          "cadangan_karbon_tco2e": 782351.05
+        }
+      ]
+    },
+    "2022": {
+      "luas_total_ha": 30314.53,
+      "jumlah_klaster": 8277,
+      "luas_per_kabupaten_ha": {
+        "Cilacap": 9464.78,
+        "Banyuwangi": 2547.91,
+        "Pandeglang": 1786.18,
+        "Bangkalan": 1763.87,
+        "Subang": 1615.29,
+        "Sidoarjo": 1492.36,
+        "Gresik": 1452.55,
+        "Indramayu": 1170.24,
+        "Demak": 1022.92,
+        "Bekasi": 995.69,
+        "Sampang": 679.55,
+        "Jepara": 678.94,
+        "Sumenep": 569.35,
+        "Surabaya": 517.61,
+        "Probolinggo": 471.42,
+        "Pasuruan": 466.06,
+        "Situbondo": 407.21,
+        "Serang": 406.69,
+        "Brebes": 382.87,
+        "Ciamis": 365.49,
+        "Pamekasan": 354.88,
+        "Karawang": 231.52,
+        "Kota Semarang": 166.25,
+        "Tangerang": 153.44,
+        "Jakarta Utara": 128.6,
+        "Cirebon": 120.74,
+        "Pati": 88.56,
+        "Kota Pasuruan": 88.18,
+        "Pemalang": 87.45,
+        "Kendal": 86.53,
+        "Malang": 74.66,
+        "Lamongan": 57.47,
+        "Kota Serang": 56.36,
+        "Kota Probolinggo": 42.72,
+        "Kepulauan Seribu": 42.54,
+        "Trenggalek": 41.05,
+        "Kebumen": 36.95,
+        "Garut": 26.36,
+        "Pekalongan": 26.11,
+        "Purworejo": 21.96,
+        "Tuban": 19.26,
+        "Jember": 17.2,
+        "Kota Tegal": 14.53,
+        "Rembang": 13.96,
+        "Batang": 11.72,
+        "Tegal": 11.19,
+        "Cilegon": 10.52,
+        "Lebak": 7.37,
+        "Lumajang": 6.99,
+        "Kota Pekalongan": 6.92,
+        "Tasikmalaya": 3.1,
+        "Kota Cirebon": 1.68,
+        "Banyumas": 0.8
+      },
+      "cadangan_karbon_biomassa_tco2e": 21946126.83,
+      "serapan_tahunan_tco2e": 242516.26,
+      "luas_per_provinsi_ha": {
+        "Jawa Tengah": 12122.44,
+        "Jawa Timur": 11070.28,
+        "Jawa Barat": 4530.12,
+        "Banten": 2420.56,
+        "DKI Jakarta": 171.14
+      },
+      "karbon_per_provinsi_tco2e": {
+        "Jawa Tengah": 8775950.98,
+        "Jawa Timur": 8014460.14,
+        "Jawa Barat": 3279482.03,
+        "Banten": 1752338.56,
+        "DKI Jakarta": 123895.12
+      },
+      "top8_kabupaten": [
+        {
+          "kabupaten": "Cilacap",
+          "provinsi": "Jawa Tengah",
+          "luas_ha": 9464.78,
+          "cadangan_karbon_tco2e": 6852027.48
+        },
+        {
+          "kabupaten": "Banyuwangi",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 2547.91,
+          "cadangan_karbon_tco2e": 1844559.44
+        },
+        {
+          "kabupaten": "Pandeglang",
+          "provinsi": "Banten",
+          "luas_ha": 1786.18,
+          "cadangan_karbon_tco2e": 1293105.01
+        },
+        {
+          "kabupaten": "Bangkalan",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1763.87,
+          "cadangan_karbon_tco2e": 1276953.69
+        },
+        {
+          "kabupaten": "Subang",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1615.29,
+          "cadangan_karbon_tco2e": 1169389.2
+        },
+        {
+          "kabupaten": "Sidoarjo",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1492.36,
+          "cadangan_karbon_tco2e": 1080394.02
+        },
+        {
+          "kabupaten": "Gresik",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1452.55,
+          "cadangan_karbon_tco2e": 1051573.57
+        },
+        {
+          "kabupaten": "Indramayu",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1170.24,
+          "cadangan_karbon_tco2e": 847195.25
+        }
+      ]
+    },
+    "2023": {
+      "luas_total_ha": 30892.6,
+      "jumlah_klaster": 8548,
+      "luas_per_kabupaten_ha": {
+        "Cilacap": 9513.15,
+        "Banyuwangi": 2551.56,
+        "Bangkalan": 1788.29,
+        "Pandeglang": 1785.17,
+        "Subang": 1671.5,
+        "Sidoarjo": 1533.8,
+        "Gresik": 1468.24,
+        "Indramayu": 1216.78,
+        "Demak": 1095.68,
+        "Bekasi": 1031.13,
+        "Sampang": 689.24,
+        "Jepara": 681.78,
+        "Sumenep": 579.58,
+        "Surabaya": 519.12,
+        "Probolinggo": 487.3,
+        "Pasuruan": 475.12,
+        "Serang": 420.81,
+        "Brebes": 413.52,
+        "Situbondo": 412.87,
+        "Ciamis": 367.52,
+        "Pamekasan": 353.07,
+        "Karawang": 238.91,
+        "Kota Semarang": 178.5,
+        "Tangerang": 174.82,
+        "Cirebon": 151.69,
+        "Jakarta Utara": 131.18,
+        "Pemalang": 106.84,
+        "Pati": 97.95,
+        "Kendal": 95.1,
+        "Kota Pasuruan": 89.17,
+        "Malang": 74.3,
+        "Kota Serang": 59.7,
+        "Lamongan": 58.36,
+        "Kota Probolinggo": 43.42,
+        "Kepulauan Seribu": 43.04,
+        "Trenggalek": 39.99,
+        "Kebumen": 39.16,
+        "Pekalongan": 31.79,
+        "Garut": 26.81,
+        "Purworejo": 22.76,
+        "Tuban": 19.61,
+        "Kota Tegal": 18.94,
+        "Jember": 17.64,
+        "Rembang": 14.46,
+        "Batang": 13.4,
+        "Tegal": 10.64,
+        "Cilegon": 10.07,
+        "Lebak": 8.26,
+        "Kota Pekalongan": 7.81,
+        "Lumajang": 6.9,
+        "Tasikmalaya": 3.54,
+        "Kota Cirebon": 1.77,
+        "Banyumas": 0.8
+      },
+      "cadangan_karbon_biomassa_tco2e": 22364619.7,
+      "serapan_tahunan_tco2e": 247140.82,
+      "luas_per_provinsi_ha": {
+        "Jawa Tengah": 12342.27,
+        "Jawa Timur": 11207.6,
+        "Jawa Barat": 4709.67,
+        "Banten": 2458.84,
+        "DKI Jakarta": 174.22
+      },
+      "karbon_per_provinsi_tco2e": {
+        "Jawa Tengah": 8935105.94,
+        "Jawa Timur": 8113879.96,
+        "Jawa Barat": 3409466.33,
+        "Banten": 1780043.49,
+        "DKI Jakarta": 126123.98
+      },
+      "top8_kabupaten": [
+        {
+          "kabupaten": "Cilacap",
+          "provinsi": "Jawa Tengah",
+          "luas_ha": 9513.15,
+          "cadangan_karbon_tco2e": 6887044.94
+        },
+        {
+          "kabupaten": "Banyuwangi",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 2551.56,
+          "cadangan_karbon_tco2e": 1847201.86
+        },
+        {
+          "kabupaten": "Bangkalan",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1788.29,
+          "cadangan_karbon_tco2e": 1294632.55
+        },
+        {
+          "kabupaten": "Pandeglang",
+          "provinsi": "Banten",
+          "luas_ha": 1785.17,
+          "cadangan_karbon_tco2e": 1292373.82
+        },
+        {
+          "kabupaten": "Subang",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1671.5,
+          "cadangan_karbon_tco2e": 1210082.43
+        },
+        {
+          "kabupaten": "Sidoarjo",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1533.8,
+          "cadangan_karbon_tco2e": 1110394.51
+        },
+        {
+          "kabupaten": "Gresik",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1468.24,
+          "cadangan_karbon_tco2e": 1062932.35
+        },
+        {
+          "kabupaten": "Indramayu",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 1216.78,
+          "cadangan_karbon_tco2e": 880887.88
+        }
+      ]
+    },
     "2024": {
       "luas_total_ha": 32330.91,
       "jumlah_klaster": 8952,
@@ -311,6 +690,132 @@
           "provinsi": "Jawa Barat",
           "luas_ha": 1334.46,
           "cadangan_karbon_tco2e": 966082.32
+        }
+      ]
+    },
+    "2025": {
+      "luas_total_ha": 34807.02,
+      "jumlah_klaster": 12033,
+      "luas_per_kabupaten_ha": {
+        "Cilacap": 9846.26,
+        "Banyuwangi": 2620.27,
+        "Subang": 2053.26,
+        "Bangkalan": 2021.18,
+        "Pandeglang": 1829.13,
+        "Sidoarjo": 1795.22,
+        "Gresik": 1779.72,
+        "Demak": 1455.79,
+        "Indramayu": 1389.95,
+        "Bekasi": 1274.22,
+        "Sampang": 762.42,
+        "Jepara": 724.7,
+        "Sumenep": 631.72,
+        "Surabaya": 585.57,
+        "Brebes": 572.39,
+        "Probolinggo": 560.1,
+        "Serang": 554.47,
+        "Pasuruan": 541.38,
+        "Situbondo": 436.12,
+        "Ciamis": 418.35,
+        "Pamekasan": 371.26,
+        "Karawang": 335.74,
+        "Cirebon": 318.5,
+        "Tangerang": 284.61,
+        "Kota Semarang": 219.89,
+        "Pemalang": 209.39,
+        "Kendal": 145.01,
+        "Jakarta Utara": 129.49,
+        "Pati": 120.69,
+        "Kota Pasuruan": 99.66,
+        "Kota Serang": 82.8,
+        "Malang": 74.75,
+        "Lamongan": 65.8,
+        "Pekalongan": 55.58,
+        "Kota Probolinggo": 50.54,
+        "Kota Tegal": 47.17,
+        "Kepulauan Seribu": 44.38,
+        "Kebumen": 42.98,
+        "Trenggalek": 36.98,
+        "Purworejo": 32.94,
+        "Garut": 30.84,
+        "Tuban": 25.19,
+        "Jember": 20.48,
+        "Batang": 18.05,
+        "Tegal": 16.95,
+        "Rembang": 16.46,
+        "Kota Pekalongan": 15.8,
+        "Cilegon": 14.53,
+        "Lebak": 10.47,
+        "Lumajang": 8.49,
+        "Tasikmalaya": 4.16,
+        "Kota Cirebon": 3.44,
+        "Banyumas": 1.24,
+        "Sukabumi": 0.53
+      },
+      "cadangan_karbon_biomassa_tco2e": 25198242.54,
+      "serapan_tahunan_tco2e": 278456.17,
+      "luas_per_provinsi_ha": {
+        "Jawa Tengah": 13541.3,
+        "Jawa Timur": 12486.84,
+        "Jawa Barat": 5828.99,
+        "Banten": 2776.02,
+        "DKI Jakarta": 173.87
+      },
+      "karbon_per_provinsi_tco2e": {
+        "Jawa Tengah": 9803044.3,
+        "Jawa Timur": 9040013.01,
+        "Jawa Barat": 4219670.75,
+        "Banten": 2009647.69,
+        "DKI Jakarta": 125866.79
+      },
+      "top8_kabupaten": [
+        {
+          "kabupaten": "Cilacap",
+          "provinsi": "Jawa Tengah",
+          "luas_ha": 9846.26,
+          "cadangan_karbon_tco2e": 7128199.93
+        },
+        {
+          "kabupaten": "Banyuwangi",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 2620.27,
+          "cadangan_karbon_tco2e": 1896944.47
+        },
+        {
+          "kabupaten": "Subang",
+          "provinsi": "Jawa Barat",
+          "luas_ha": 2053.26,
+          "cadangan_karbon_tco2e": 1486457.58
+        },
+        {
+          "kabupaten": "Bangkalan",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 2021.18,
+          "cadangan_karbon_tco2e": 1463233.26
+        },
+        {
+          "kabupaten": "Pandeglang",
+          "provinsi": "Banten",
+          "luas_ha": 1829.13,
+          "cadangan_karbon_tco2e": 1324198.66
+        },
+        {
+          "kabupaten": "Sidoarjo",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1795.22,
+          "cadangan_karbon_tco2e": 1299649.52
+        },
+        {
+          "kabupaten": "Gresik",
+          "provinsi": "Jawa Timur",
+          "luas_ha": 1779.72,
+          "cadangan_karbon_tco2e": 1288428.29
+        },
+        {
+          "kabupaten": "Demak",
+          "provinsi": "Jawa Tengah",
+          "luas_ha": 1455.79,
+          "cadangan_karbon_tco2e": 1053919.17
         }
       ]
     }

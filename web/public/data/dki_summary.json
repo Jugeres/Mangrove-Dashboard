@@ -4,7 +4,11 @@
     "versi": "4.1.12",
     "tahun": [
       2020,
-      2024
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
     ],
     "resolusi": "30 m",
     "lisensi": "CC BY 4.0",
@@ -24,6 +28,33 @@
       },
       "luas_kepulauan_seribu_ha": 42.62
     },
+    "2021": {
+      "luas_total_ha": 168.07,
+      "jumlah_klaster": 51,
+      "luas_per_kabupaten_ha": {
+        "Jakarta Utara": 125.17,
+        "Kepulauan Seribu": 42.9
+      },
+      "luas_kepulauan_seribu_ha": 42.9
+    },
+    "2022": {
+      "luas_total_ha": 171.14,
+      "jumlah_klaster": 53,
+      "luas_per_kabupaten_ha": {
+        "Jakarta Utara": 128.6,
+        "Kepulauan Seribu": 42.54
+      },
+      "luas_kepulauan_seribu_ha": 42.54
+    },
+    "2023": {
+      "luas_total_ha": 174.22,
+      "jumlah_klaster": 49,
+      "luas_per_kabupaten_ha": {
+        "Jakarta Utara": 131.18,
+        "Kepulauan Seribu": 43.04
+      },
+      "luas_kepulauan_seribu_ha": 43.04
+    },
     "2024": {
       "luas_total_ha": 177.53,
       "jumlah_klaster": 47,
@@ -32,6 +63,15 @@
         "Kepulauan Seribu": 43.16
       },
       "luas_kepulauan_seribu_ha": 43.16
+    },
+    "2025": {
+      "luas_total_ha": 173.87,
+      "jumlah_klaster": 61,
+      "luas_per_kabupaten_ha": {
+        "Jakarta Utara": 129.49,
+        "Kepulauan Seribu": 44.38
+      },
+      "luas_kepulauan_seribu_ha": 44.38
     }
   },
   "perubahan_2020_2024": {
