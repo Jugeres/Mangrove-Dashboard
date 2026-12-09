@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import maplibregl, { type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
 import type * as GeoJSON from "geojson";
 
-type Tahun = 2020 | 2024;
+type Tahun = 2020 | 2021 | 2022 | 2023 | 2024 | 2025;
 type Basemap = "gelap" | "satelit" | "topografi";
 type LayerKey = "mangrove" | "karbon" | "batas";
 
@@ -67,7 +67,7 @@ type Ringkasan = {
 };
 type Opsi<T extends string | number> = { nilai: T; label: string };
 
-const TAHUN: Tahun[] = [2020, 2024];
+const TAHUN: Tahun[] = [2020, 2021, 2022, 2023, 2024, 2025];
 const BASEMAP: Opsi<Basemap>[] = [
   { nilai: "gelap", label: "Gelap" },
   { nilai: "satelit", label: "Satelit" },
@@ -199,11 +199,20 @@ export default function App() {
   });
   const [summary, setSummary] = useState<Summary | null>(null);
   const [batas, setBatas] = useState<FC>(EMPTY);
-  const [data, setData] = useState<Record<Tahun, FC | null>>({ 2020: null, 2024: null });
+  const [data, setData] = useState<Record<Tahun, FC | null>>({
+    2020: null,
+    2021: null,
+    2022: null,
+    2023: null,
+    2024: null,
+    2025: null,
+  });
   const [petaSiap, setPetaSiap] = useState(false);
   const [memuat, setMuat] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [klik, setKlik] = useState<Klik | null>(null);
+  const [terlipat, setTerlipat] = useState(false);
+  const [terlipatKanan, setTerlipatKanan] = useState(false);
 
   useEffect(() => {
     if (!wadahPeta.current || peta.current) return;
@@ -311,24 +320,41 @@ export default function App() {
 
   useEffect(() => {
     let batal = false;
-    Promise.all([
-      ambilJson<Summary>("/data/java_summary.json"),
-      ambilJson<FC>("/data/java_batas_provinsi.geojson"),
-      ambilJson<FC>("/data/java_mangrove_2020.geojson"),
-      ambilJson<FC>("/data/java_mangrove_2024.geojson"),
-    ])
-      .then(([s, b, a, c]) => {
+    const muat = async () => {
+      try {
+        const [s, b] = await Promise.all([
+          ambilJson<Summary>("/data/java_summary.json"),
+          ambilJson<FC>("/data/java_batas_provinsi.geojson"),
+        ]);
         if (batal) return;
         setSummary(s);
         setBatas(b);
-        setData({ 2020: a, 2024: c });
-      })
-      .catch((e: unknown) => {
+      } catch (e: unknown) {
         if (!batal) setError(String(e));
-      })
-      .finally(() => {
-        if (!batal) setMuat(false);
-      });
+      }
+
+      const hasil: Record<Tahun, FC | null> = {
+        2020: null,
+        2021: null,
+        2022: null,
+        2023: null,
+        2024: null,
+        2025: null,
+      };
+      await Promise.all(
+        TAHUN.map(async (y) => {
+          try {
+            hasil[y] = await ambilJson<FC>(`/data/java_mangrove_${y}.geojson`);
+          } catch {
+            hasil[y] = null;
+          }
+        }),
+      );
+      if (batal) return;
+      setData(hasil);
+      setMuat(false);
+    };
+    void muat();
     return () => {
       batal = true;
     };
@@ -361,8 +387,10 @@ export default function App() {
   }, [batas, provinsi, petaSiap]);
 
   useEffect(() => {
-    if (!petaSiap || !geojson) return;
-    (peta.current?.getSource("mangrove") as GeoJSONSource | undefined)?.setData(geojson);
+    if (!petaSiap) return;
+    (peta.current?.getSource("mangrove") as GeoJSONSource | undefined)?.setData(
+      geojson ?? EMPTY,
+    );
   }, [geojson, petaSiap]);
 
   useEffect(() => {
@@ -411,6 +439,8 @@ export default function App() {
   );
   const maksTop = top8.length ? top8[0][1] : 1;
   const wilayahAktif = provinsi || "Seluruh Pulau Jawa";
+  const adaData = Boolean(data[tahun]);
+  const n = (v: string) => (adaData ? v : "—");
 
   const tutupDetail = () => {
     popup.current?.remove();
@@ -459,29 +489,48 @@ export default function App() {
       </header>
 
       <section className="absolute inset-x-0 top-[56px] z-20 grid grid-cols-2 border-b border-[#27342F] bg-[#121C19] md:grid-cols-4">
-        <Kpi label="Luas mangrove" nilai={fmt(stat.luas)} satuan="ha" sub={wilayahAktif} />
+        <Kpi label="Luas mangrove" nilai={n(fmt(stat.luas))} satuan="ha" sub={wilayahAktif} />
         <Kpi
           label="Estimasi cadangan karbon"
-          nilai={fmt(stat.karbon / 1e6, 3)}
+          nilai={n(fmt(stat.karbon / 1e6, 3))}
           satuan="MtCO₂e"
           sub="Faktor default · biomassa saja"
           aksen
         />
         <Kpi
           label="Serapan tahunan"
-          nilai={fmt(stat.serapan / 1e3, 1)}
+          nilai={n(fmt(stat.serapan / 1e3, 1))}
           satuan="ktCO₂e"
           sub={`Faktor default ${fmt(faktorSerapan, 1)} tCO₂e/ha/thn`}
         />
         <Kpi
           label="Klaster"
-          nilai={fmt(stat.klaster, 0)}
+          nilai={n(fmt(stat.klaster, 0))}
           satuan=""
           sub="Poligon terhubung · min. 0,09 ha"
         />
       </section>
 
-      <aside className="absolute left-4 top-[132px] z-20 w-[272px] rounded-md border border-[#2C3B35] bg-[#121E1B] p-4 shadow-lg shadow-black/30">
+      {terlipat ? (
+        <button
+          onClick={() => setTerlipat(false)}
+          aria-label="Buka panel kontrol"
+          className="absolute left-4 top-[132px] z-20 flex h-10 w-10 items-center justify-center rounded-md border border-[#2C3B35] bg-[#121E1B] text-[16px] text-[#C6D5CE] shadow-lg shadow-black/30 hover:bg-[#17251F]"
+        >
+          ›
+        </button>
+      ) : (
+      <aside className="absolute left-4 top-[132px] z-20 max-h-[calc(100vh-210px)] w-[272px] overflow-y-auto rounded-md border border-[#2C3B35] bg-[#121E1B] p-4 shadow-lg shadow-black/30">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-[12px] font-semibold text-[#F4F8F5]">Kontrol Peta</span>
+          <button
+            onClick={() => setTerlipat(true)}
+            aria-label="Susutkan panel kontrol"
+            className="flex h-6 w-6 items-center justify-center rounded border border-[#35453F] bg-[#0C1513] text-[13px] text-[#8FA49B] hover:text-[#E9F0EC]"
+          >
+            ‹
+          </button>
+        </div>
         <label className="block text-[11px] text-[#8FA49B]" htmlFor="provinsi">
           Provinsi
         </label>
@@ -500,12 +549,21 @@ export default function App() {
         </select>
 
         <div className="mt-4">
-          <span className="block text-[11px] text-[#8FA49B]">Tahun</span>
-          <Segmented
-            opsi={TAHUN.map((y) => ({ nilai: y, label: String(y) }))}
-            nilai={tahun}
-            onPilih={gantiTahun}
-          />
+          <label className="block text-[11px] text-[#8FA49B]" htmlFor="tahun">
+            Tahun
+          </label>
+          <select
+            id="tahun"
+            value={tahun}
+            onChange={(e) => gantiTahun(Number(e.target.value) as Tahun)}
+            className="mt-1.5 w-full rounded border border-[#35453F] bg-[#0C1513] px-2.5 py-1.5 text-[12px] text-[#EFF4F1] outline-none focus:border-[#E4573D]"
+          >
+            {TAHUN.map((y) => (
+              <option key={y} value={y}>
+                {data[y] ? String(y) : `${y} (belum ada data)`}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="mt-4">
@@ -556,11 +614,30 @@ export default function App() {
           <p className="text-[#D6A64A]">Seluruh angka indikatif, belum divalidasi lapangan.</p>
         </div>
       </aside>
+      )}
 
-      <aside className="absolute right-4 top-[132px] z-20 hidden w-[296px] rounded-md border border-[#2C3B35] bg-[#121E1B] p-4 shadow-lg shadow-black/30 xl:block">
-        <h2 className="text-[12px] font-semibold text-[#F4F8F5]">
-          Cadangan karbon per kabupaten
-        </h2>
+      {terlipatKanan ? (
+        <button
+          onClick={() => setTerlipatKanan(false)}
+          aria-label="Buka panel analitik"
+          className="absolute right-4 top-[132px] z-20 hidden h-10 w-10 items-center justify-center rounded-md border border-[#2C3B35] bg-[#121E1B] text-[16px] text-[#C6D5CE] shadow-lg shadow-black/30 hover:bg-[#17251F] xl:flex"
+        >
+          ‹
+        </button>
+      ) : (
+      <aside className="absolute right-4 top-[132px] z-20 hidden max-h-[calc(100vh-210px)] w-[296px] overflow-y-auto rounded-md border border-[#2C3B35] bg-[#121E1B] p-4 shadow-lg shadow-black/30 xl:block">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-[12px] font-semibold text-[#F4F8F5]">
+            Cadangan karbon per kabupaten
+          </h2>
+          <button
+            onClick={() => setTerlipatKanan(true)}
+            aria-label="Susutkan panel analitik"
+            className="flex h-6 w-6 items-center justify-center rounded border border-[#35453F] bg-[#0C1513] text-[13px] text-[#8FA49B] hover:text-[#E9F0EC]"
+          >
+            ›
+          </button>
+        </div>
         <div className="mt-3 space-y-2.5">
           {top8.map(([nama, ha]) => (
             <div key={nama}>
@@ -580,7 +657,11 @@ export default function App() {
               </div>
             </div>
           ))}
-          {!top8.length && <p className="text-[11px] text-[#8FA49B]">Memuat data…</p>}
+          {!top8.length && (
+            <p className="text-[11px] text-[#8FA49B]">
+              {adaData ? "Memuat data…" : "Belum ada data untuk tahun ini"}
+            </p>
+          )}
         </div>
 
         <div className="mt-5 border-t border-[#27342F] pt-4">
@@ -601,6 +682,7 @@ export default function App() {
           )}
         </div>
       </aside>
+      )}
 
       <div className="absolute bottom-4 left-4 z-20 rounded border border-[#2C3B35] bg-[#121E1B] px-3 py-2 text-[11px] text-[#C6D5CE] shadow-lg shadow-black/30">
         <div className="flex items-center gap-2">
@@ -624,6 +706,11 @@ export default function App() {
       {memuat && (
         <div className="absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded border border-[#2C3B35] bg-[#121E1B] px-4 py-2 text-[12px] text-[#C6D5CE]">
           Memuat data inventori…
+        </div>
+      )}
+      {!memuat && !adaData && (
+        <div className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded border border-[#D6A64A] bg-[#241C0E] px-4 py-2 text-[12px] text-[#F3D9A4]">
+          Data GMW tahun {tahun} belum tersedia — pilih tahun lain.
         </div>
       )}
       {error && (
