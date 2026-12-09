@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import maplibregl, { type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
+import type * as GeoJSON from "geojson";
 
 type Tahun = 2020 | 2024;
 type Basemap = "gelap" | "satelit" | "topografi";
@@ -344,7 +345,8 @@ export default function App() {
       ? {
           type: "FeatureCollection",
           features: batas.features.filter(
-            (f) => String(f.properties?.provinsi) === provinsi,
+            (f: GeoJSON.Feature<GeoJSON.Geometry, Props>) =>
+              String(f.properties?.provinsi) === provinsi,
           ),
         }
       : batas;
@@ -387,7 +389,8 @@ export default function App() {
   const faktorSerapan = summary?.karbon.faktor_serapan_tCO2e_per_ha_tahun ?? 0;
   const pilih = (fc: FC | null) =>
     (fc?.features ?? []).filter(
-      (f) => !provinsi || String(f.properties?.provinsi) === provinsi,
+      (f: GeoJSON.Feature<GeoJSON.Geometry, Props>) =>
+        !provinsi || String(f.properties?.provinsi) === provinsi,
     );
   const fitur = useMemo(() => pilih(geojson), [geojson, provinsi]);
   const stat = useMemo(() => ringkas(fitur, faktorSerapan), [fitur, faktorSerapan]);
