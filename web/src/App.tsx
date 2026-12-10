@@ -6,6 +6,7 @@ import type * as GeoJSON from "geojson";
 type Tahun = 2020 | 2021 | 2022 | 2023 | 2024 | 2025;
 type Basemap = "gelap" | "satelit" | "topografi";
 type LayerKey = "mangrove" | "karbon" | "batas";
+type Cakupan = "java" | "idn";
 
 type Sumber = {
   dataset: string;
@@ -28,12 +29,27 @@ type Karbon = {
   soc: { status: string; catatan: string };
 };
 
+type ProvinsiInfo = { nama: string; ibu_kota: string; kode: string };
+
+type TahunRingkas = {
+  luas_total_ha?: number;
+  jumlah_klaster?: number;
+  luas_per_kabupaten_ha?: Record<string, number>;
+  cadangan_karbon_biomassa_tco2e?: number;
+  serapan_tahunan_tco2e?: number;
+  luas_per_provinsi_ha?: Record<string, number>;
+  karbon_per_provinsi_tco2e?: Record<string, number>;
+  top8_kabupaten?: { kabupaten: string; provinsi: string; luas_ha: number }[];
+  peta?: { ambang_klaster_ha?: number; klaster_ditampilkan?: number };
+};
+
 type Summary = {
   sumber: Sumber;
   wilayah: string;
   provinsi: string[];
+  provinsi_detail?: ProvinsiInfo[];
   karbon: Karbon;
-  tahun?: Record<string, unknown>;
+  tahun?: Record<string, TahunRingkas>;
 };
 
 type Props = {
@@ -68,11 +84,47 @@ type Ringkasan = {
 };
 type Opsi<T extends string | number> = { nilai: T; label: string };
 
+type CakupanInfo = {
+  judul: string;
+  subjudul: string;
+  semua: string;
+  pusat: [number, number];
+  zoom: number;
+  minZoom: number;
+  catatanKlaster: string;
+};
+
+const CAKUPAN: Record<Cakupan, CakupanInfo> = {
+  idn: {
+    judul: "Mangrove Indonesia",
+    subjudul: "Inventori tutupan dan blue carbon di 38 provinsi",
+    semua: "Seluruh Indonesia",
+    pusat: [118, -2.2],
+    zoom: 4.6,
+    minZoom: 3,
+    catatanKlaster:
+      "Poligon terhubung · statistik dari semua klaster (min. 0,09 ha), peta menampilkan klaster ≥ 1 ha",
+  },
+  java: {
+    judul: "Mangrove Jawa",
+    subjudul: "Inventori tutupan dan blue carbon di 6 provinsi",
+    semua: "Seluruh Pulau Jawa",
+    pusat: [112.7, -7.3],
+    zoom: 6,
+    minZoom: 5,
+    catatanKlaster: "Poligon terhubung · min. 0,09 ha",
+  },
+};
+
 const TAHUN: Tahun[] = [2020, 2021, 2022, 2023, 2024, 2025];
 const BASEMAP: Opsi<Basemap>[] = [
   { nilai: "gelap", label: "Gelap" },
   { nilai: "satelit", label: "Satelit" },
   { nilai: "topografi", label: "Topografi" },
+];
+const CAKUPAN_OPSI: Opsi<Cakupan>[] = [
+  { nilai: "idn", label: "Indonesia" },
+  { nilai: "java", label: "Pulau Jawa" },
 ];
 const EMPTY: FC = { type: "FeatureCollection", features: [] };
 
@@ -144,8 +196,15 @@ const STYLE: StyleSpecification = {
 
 async function ambilJson<T>(url: string): Promise<T> {
   const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
-  return r.json() as Promise<T>;
+  if (!r.ok) throw new Error(`${url} (HTTP ${r.status})`);
+  try {
+    return (await r.json()) as T;
+  } catch {
+    // Server statis mengembalikan index.html untuk berkas yang belum ada.
+    throw new Error(
+      `Berkas ${url} belum tersedia atau bukan JSON. Jalankan pipeline data terlebih dahulu.`,
+    );
+  }
 }
 
 function extent(fc: FC): [[number, number], [number, number]] | null {
@@ -171,6 +230,16 @@ function extent(fc: FC): [[number, number], [number, number]] | null {
   }
   if (!Number.isFinite(minX)) return null;
   return [[minX, minY], [maxX, maxY]];
+}
+
+function saringProvinsi(fc: FC | null, provinsi: string): FC["features"] {
+  const fitur = fc?.features ?? [];
+  return provinsi
+    ? fitur.filter(
+        (f: GeoJSON.Feature<GeoJSON.Geometry, Props>) =>
+          String(f.properties?.provinsi) === provinsi,
+      )
+    : fitur;
 }
 
 function ringkas(features: FC["features"], faktorSerapan: number): Ringkasan {
@@ -199,9 +268,10 @@ export default function App() {
   const peta = useRef<maplibregl.Map | null>(null);
   const popup = useRef<maplibregl.Popup | null>(null);
   const popupEl = useRef<HTMLDivElement | null>(null);
-  const dimuat = useRef<Set<Tahun>>(new Set());
+  const dimuat = useRef<Set<string>>(new Set());
 
   const [tahun, setTahun] = useState<Tahun>(2024);
+  const [cakupan, setCakupan] = useState<Cakupan>("idn");
   const [provinsi, setProvinsi] = useState("");
   const [basemap, setBasemap] = useState<Basemap>("gelap");
   const [layer, setLayer] = useState<Record<LayerKey, boolean>>({
@@ -211,17 +281,10 @@ export default function App() {
   });
   const [summary, setSummary] = useState<Summary | null>(null);
   const [batas, setBatas] = useState<FC>(EMPTY);
-  const [data, setData] = useState<Record<Tahun, FC | null>>({
-    2020: null,
-    2021: null,
-    2022: null,
-    2023: null,
-    2024: null,
-    2025: null,
-  });
+  const [data, setData] = useState<Record<string, FC | null>>({});
   const [petaSiap, setPetaSiap] = useState(false);
   const [ringkasSiap, setRingkasSiap] = useState(false);
-  const [memuatTahun, setMemuatTahun] = useState<Tahun | null>(null);
+  const [memuatKunci, setMemuatKunci] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [klik, setKlik] = useState<Klik | null>(null);
   const [terlipat, setTerlipat] = useState(false);
@@ -229,12 +292,13 @@ export default function App() {
 
   useEffect(() => {
     if (!wadahPeta.current || peta.current) return;
+    const awal = CAKUPAN.idn;
     const map = new maplibregl.Map({
       container: wadahPeta.current,
       style: STYLE,
-      center: [112.7, -7.3],
-      zoom: 6,
-      minZoom: 5,
+      center: awal.pusat,
+      zoom: awal.zoom,
+      minZoom: awal.minZoom,
       maxZoom: 16,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
@@ -333,15 +397,19 @@ export default function App() {
 
   useEffect(() => {
     let batal = false;
+    setRingkasSiap(false);
+    setSummary(null);
+    setBatas(EMPTY);
     const muat = async () => {
       try {
         const [s, b] = await Promise.all([
-          ambilJson<Summary>("/data/java_summary.json"),
-          ambilJson<FC>("/data/java_batas_provinsi.geojson"),
+          ambilJson<Summary>(`/data/${cakupan}_summary.json`),
+          ambilJson<FC>(`/data/${cakupan}_batas_provinsi.geojson`),
         ]);
         if (batal) return;
         setSummary(s);
         setBatas(b);
+        setError(null);
       } catch (e: unknown) {
         if (!batal) setError(String(e));
       } finally {
@@ -352,32 +420,34 @@ export default function App() {
     return () => {
       batal = true;
     };
-  }, []);
+  }, [cakupan]);
 
-  // Muat data tahun terpilih sesuai permintaan (lazy), lalu simpan di cache.
-  // Dengan 6 tahun (~10 MB/tahun), memuat semuanya di awal terlalu berat.
+  // Muat data tahun terpilih sesuai permintaan (lazy). Untuk cakupan Indonesia
+  // satu file bisa ~44 MB, jadi hanya satu tahun per cakupan disimpan di memori.
   useEffect(() => {
-    if (dimuat.current.has(tahun)) return;
-    dimuat.current.add(tahun);
-    setMemuatTahun(tahun);
-    ambilJson<FC>(`/data/java_mangrove_${tahun}.geojson`)
-      .then((fc) => setData((d) => ({ ...d, [tahun]: fc })))
-      .catch(() => setData((d) => ({ ...d, [tahun]: null })))
-      .finally(() => setMemuatTahun((cur) => (cur === tahun ? null : cur)));
-  }, [tahun]);
-
-  // Baseline pembanding panel "Perubahan 2020 ke 2024" dimuat di belakang layar.
-  useEffect(() => {
-    for (const y of [2020, 2024] as Tahun[]) {
-      if (dimuat.current.has(y)) continue;
-      dimuat.current.add(y);
-      ambilJson<FC>(`/data/java_mangrove_${y}.geojson`)
-        .then((fc) => setData((d) => ({ ...d, [y]: fc })))
-        .catch(() => setData((d) => ({ ...d, [y]: null })));
+    const kunci = `${cakupan}:${tahun}`;
+    for (const k of [...dimuat.current]) {
+      if (k.startsWith(`${cakupan}:`) && k !== kunci) dimuat.current.delete(k);
     }
-  }, []);
+    setData((d) => {
+      const sisa: Record<string, FC | null> = {};
+      for (const [k, v] of Object.entries(d)) {
+        if (!k.startsWith(`${cakupan}:`) || k === kunci) sisa[k] = v;
+      }
+      return sisa;
+    });
 
-  const geojson = data[tahun];
+    if (dimuat.current.has(kunci)) return;
+    dimuat.current.add(kunci);
+    setMemuatKunci(kunci);
+    ambilJson<FC>(`/data/${cakupan}_mangrove_${tahun}.geojson`)
+      .then((fc) => setData((d) => ({ ...d, [kunci]: fc })))
+      .catch(() => setData((d) => ({ ...d, [kunci]: null })))
+      .finally(() => setMemuatKunci((cur) => (cur === kunci ? null : cur)));
+  }, [cakupan, tahun]);
+
+  const kunciData = `${cakupan}:${tahun}`;
+  const geojson = data[kunciData];
 
   useEffect(() => {
     if (!petaSiap || !batas.features.length) return;
@@ -405,10 +475,12 @@ export default function App() {
 
   useEffect(() => {
     if (!petaSiap) return;
-    (peta.current?.getSource("mangrove") as GeoJSONSource | undefined)?.setData(
-      geojson ?? EMPTY,
-    );
-  }, [geojson, petaSiap]);
+    const tampil = saringProvinsi(geojson, provinsi);
+    (peta.current?.getSource("mangrove") as GeoJSONSource | undefined)?.setData({
+      type: "FeatureCollection",
+      features: tampil,
+    } as FC);
+  }, [geojson, provinsi, petaSiap]);
 
   useEffect(() => {
     if (!petaSiap) return;
@@ -432,32 +504,74 @@ export default function App() {
   }, [layer, petaSiap]);
 
   const faktorSerapan = summary?.karbon.faktor_serapan_tCO2e_per_ha_tahun ?? 0;
-  const pilih = (fc: FC | null) =>
-    (fc?.features ?? []).filter(
-      (f: GeoJSON.Feature<GeoJSON.Geometry, Props>) =>
-        !provinsi || String(f.properties?.provinsi) === provinsi,
-    );
-  const fitur = useMemo(() => pilih(geojson), [geojson, provinsi]);
+  const fitur = useMemo(() => saringProvinsi(geojson, provinsi), [geojson, provinsi]);
   const stat = useMemo(() => ringkas(fitur, faktorSerapan), [fitur, faktorSerapan]);
-  const delta = useMemo(() => {
-    if (!data[2020] || !data[2024]) return null;
-    const a = ringkas(pilih(data[2020]), faktorSerapan);
-    const b = ringkas(pilih(data[2024]), faktorSerapan);
-    return {
-      luas: b.luas - a.luas,
-      persen: a.luas ? ((b.luas - a.luas) / a.luas) * 100 : 0,
-      karbon: b.karbon - a.karbon,
-    };
-  }, [data, provinsi, faktorSerapan]);
+  const ringkasTahun = summary?.tahun?.[String(tahun)];
 
-  const top8 = useMemo(
-    () => Object.entries(stat.perKab).sort((a, b) => b[1] - a[1]).slice(0, 8),
-    [stat.perKab],
-  );
+  // KPI memakai ringkasan pipeline (seluruh klaster), bukan hanya yang digambar.
+  const luasTampil = useMemo(() => {
+    if (!ringkasTahun) return stat.luas;
+    if (provinsi) return ringkasTahun.luas_per_provinsi_ha?.[provinsi] ?? 0;
+    return ringkasTahun.luas_total_ha ?? stat.luas;
+  }, [ringkasTahun, provinsi, stat.luas]);
+
+  const karbonTampil = useMemo(() => {
+    if (!ringkasTahun) return stat.karbon;
+    if (provinsi) return ringkasTahun.karbon_per_provinsi_tco2e?.[provinsi] ?? 0;
+    return ringkasTahun.cadangan_karbon_biomassa_tco2e ?? stat.karbon;
+  }, [ringkasTahun, provinsi, stat.karbon]);
+
+  const klasterTotal = ringkasTahun?.jumlah_klaster ?? stat.klaster;
+
+  const delta = useMemo(() => {
+    const a = summary?.tahun?.["2020"];
+    const b = summary?.tahun?.["2024"];
+    if (!a || !b) return null;
+    const luas = (t: TahunRingkas) =>
+      provinsi ? t.luas_per_provinsi_ha?.[provinsi] ?? 0 : t.luas_total_ha ?? 0;
+    const karbon = (t: TahunRingkas) =>
+      provinsi
+        ? t.karbon_per_provinsi_tco2e?.[provinsi] ?? 0
+        : t.cadangan_karbon_biomassa_tco2e ?? 0;
+    const la = luas(a);
+    const lb = luas(b);
+    return {
+      luas: lb - la,
+      persen: la ? ((lb - la) / la) * 100 : 0,
+      karbon: karbon(b) - karbon(a),
+    };
+  }, [summary, provinsi]);
+
+  const top8 = useMemo<[string, number][]>(() => {
+    if (!provinsi && ringkasTahun?.top8_kabupaten?.length) {
+      return ringkasTahun.top8_kabupaten.map((k) => [k.kabupaten, k.luas_ha]);
+    }
+    return Object.entries(stat.perKab)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
+  }, [provinsi, ringkasTahun, stat.perKab]);
+
+  const daftarProvinsi = useMemo<ProvinsiInfo[]>(() => {
+    if (summary?.provinsi_detail?.length) return summary.provinsi_detail;
+    if (summary?.provinsi?.length) {
+      return summary.provinsi.map((nama) => ({ nama, ibu_kota: "", kode: "" }));
+    }
+    // Ringkasan belum tersedia: ambil daftar provinsi dari data peta yang sudah ada.
+    const nama = new Set<string>();
+    for (const f of geojson?.features ?? []) {
+      const p = f.properties?.provinsi;
+      if (p) nama.add(String(p));
+    }
+    return [...nama]
+      .sort((a, b) => a.localeCompare(b, "id"))
+      .map((n) => ({ nama: n, ibu_kota: "", kode: "" }));
+  }, [summary, geojson]);
+
   const maksTop = top8.length ? top8[0][1] : 1;
-  const wilayahAktif = provinsi || "Seluruh Pulau Jawa";
-  const adaData = Boolean(data[tahun]);
-  const memuat = !ringkasSiap || memuatTahun === tahun;
+  const info = CAKUPAN[cakupan];
+  const wilayahAktif = provinsi || info.semua;
+  const adaData = Boolean(geojson);
+  const memuat = !ringkasSiap || memuatKunci === kunciData;
   const tahunTersedia = useMemo(
     () =>
       summary?.tahun
@@ -479,6 +593,12 @@ export default function App() {
     tutupDetail();
     setProvinsi(p);
   };
+  const gantiCakupan = (c: Cakupan) => {
+    tutupDetail();
+    setProvinsi("");
+    setCakupan(c);
+    peta.current?.setMinZoom(CAKUPAN[c].minZoom);
+  };
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0B1311] text-[#E9F0EC]">
@@ -486,17 +606,15 @@ export default function App() {
         ref={wadahPeta}
         className="absolute inset-0"
         style={{ position: "absolute", inset: 0 }}
-        aria-label="Peta sebaran mangrove Pulau Jawa"
+        aria-label={`Peta sebaran mangrove ${info.semua}`}
       />
 
       <header className="absolute inset-x-0 top-0 z-20 flex h-[56px] items-center justify-between border-b border-[#27342F] bg-[#0E1715] px-5">
         <div className="flex items-baseline gap-3">
           <h1 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-[#F4F8F5]">
-            Mangrove Jawa
+            {info.judul}
           </h1>
-          <span className="text-[11px] text-[#8FA49B]">
-            Inventori tutupan dan blue carbon di 6 provinsi
-          </span>
+          <span className="text-[11px] text-[#8FA49B]">{info.subjudul}</span>
         </div>
         <div className="flex items-center gap-4 text-[11px] text-[#8FA49B]">
           <span className="hidden md:inline">
@@ -514,25 +632,36 @@ export default function App() {
       </header>
 
       <section className="absolute inset-x-0 top-[56px] z-20 grid grid-cols-2 border-b border-[#27342F] bg-[#121C19] md:grid-cols-4">
-        <Kpi label="Luas mangrove" nilai={n(fmt(stat.luas))} satuan="ha" sub={wilayahAktif} />
+        <Kpi
+          label="Luas mangrove"
+          nilai={n(fmt(luasTampil))}
+          satuan="ha"
+          sub={ringkasTahun ? wilayahAktif : `${wilayahAktif} · perkiraan dari peta`}
+        />
         <Kpi
           label="Estimasi cadangan karbon"
-          nilai={n(fmt(stat.karbon / 1e6, 3))}
+          nilai={n(fmt(karbonTampil / 1e6, 3))}
           satuan="MtCO₂e"
           sub="Faktor default · biomassa saja"
           aksen
         />
         <Kpi
           label="Serapan tahunan"
-          nilai={n(fmt(stat.serapan / 1e3, 1))}
+          nilai={n(fmt((luasTampil * faktorSerapan) / 1e3, 1))}
           satuan="ktCO₂e"
           sub={`Faktor default ${fmt(faktorSerapan, 1)} tCO₂e/ha/thn`}
         />
         <Kpi
           label="Klaster"
-          nilai={n(fmt(stat.klaster, 0))}
+          nilai={n(fmt(provinsi ? fitur.length : klasterTotal, 0))}
           satuan=""
-          sub="Poligon terhubung · min. 0,09 ha"
+          sub={
+            cakupan === "idn"
+              ? provinsi
+                ? "Klaster ≥ 1 ha di peta · luas dari semua klaster"
+                : `${fmt(fitur.length, 0)} digambar di peta (≥ 1 ha)`
+              : info.catatanKlaster
+          }
         />
       </section>
 
@@ -556,22 +685,10 @@ export default function App() {
             ‹
           </button>
         </div>
-        <label className="block text-[11px] text-[#8FA49B]" htmlFor="provinsi">
-          Provinsi
-        </label>
-        <select
-          id="provinsi"
-          value={provinsi}
-          onChange={(e) => gantiProvinsi(e.target.value)}
-          className="mt-1.5 w-full rounded border border-[#35453F] bg-[#0C1513] px-2.5 py-1.5 text-[12px] text-[#EFF4F1] outline-none focus:border-[#E4573D]"
-        >
-          <option value="">Seluruh Pulau Jawa</option>
-          {(summary?.provinsi ?? []).map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
+        <div className="mt-1.5">
+          <span className="block text-[11px] text-[#8FA49B]">Cakupan</span>
+          <Segmented opsi={CAKUPAN_OPSI} nilai={cakupan} onPilih={gantiCakupan} />
+        </div>
 
         <div className="mt-4">
           <label className="block text-[11px] text-[#8FA49B]" htmlFor="tahun">
@@ -592,6 +709,16 @@ export default function App() {
               );
             })}
           </select>
+        </div>
+
+        <div className="mt-4">
+          <span className="block text-[11px] text-[#8FA49B]">Provinsi</span>
+          <ProvinsiPicker
+            opsi={daftarProvinsi}
+            nilai={provinsi}
+            semua={info.semua}
+            onPilih={gantiProvinsi}
+          />
         </div>
 
         <div className="mt-4">
@@ -616,7 +743,7 @@ export default function App() {
             onUbah={(v) => setLayer((s) => ({ ...s, karbon: v }))}
           />
           <Pilihan
-            label="Batas kabupaten"
+            label="Batas provinsi"
             aktif={layer.batas}
             onUbah={(v) => setLayer((s) => ({ ...s, batas: v }))}
           />
@@ -634,6 +761,12 @@ export default function App() {
             bukan luas administrasi.
           </p>
           <p>Klaster = komponen poligon terhubung, minimum 0,09 ha (tanpa buffer).</p>
+          {cakupan === "idn" && (
+            <p>
+              Peta menampilkan klaster ≥ 1 ha (geometri disederhanakan); statistik
+              di atas tetap dihitung dari seluruh klaster.
+            </p>
+          )}
           <p>
             Karbon = luas × {fmt(summary?.karbon.faktor_biomassa_tCO2e_per_ha ?? 0, 2)}{" "}
             tCO₂e/ha; serapan = luas × {fmt(faktorSerapan, 1)} tCO₂e/ha/tahun (faktor default).
@@ -706,7 +839,9 @@ export default function App() {
               </p>
             </div>
           ) : (
-            <p className="mt-2 text-[11px] text-[#8FA49B]">Memuat…</p>
+            <p className="mt-2 text-[11px] text-[#8FA49B]">
+              {ringkasSiap ? "Belum tersedia untuk cakupan ini" : "Memuat…"}
+            </p>
           )}
         </div>
       </aside>
@@ -726,14 +861,16 @@ export default function App() {
         {layer.batas && (
           <div className="mt-1 flex items-center gap-2">
             <span className="w-2.5 border-t border-dashed border-[#D8E3DD]" />
-            Batas kabupaten
+            Batas provinsi
           </div>
         )}
       </div>
 
       {memuat && (
         <div className="absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded border border-[#2C3B35] bg-[#121E1B] px-4 py-2 text-[12px] text-[#C6D5CE]">
-          Memuat data inventori…
+          {cakupan === "idn"
+            ? "Memuat data inventori nasional (±44 MB)…"
+            : "Memuat data inventori…"}
         </div>
       )}
       {!memuat && !adaData && (
@@ -741,9 +878,21 @@ export default function App() {
           Data GMW tahun {tahun} belum tersedia — pilih tahun lain.
         </div>
       )}
+      {!memuat && adaData && provinsi && !fitur.length && (
+        <div className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded border border-[#2C3B35] bg-[#121E1B] px-4 py-2 text-[12px] text-[#C6D5CE]">
+          Tidak ada klaster mangrove GMW di {provinsi} pada {tahun}.
+        </div>
+      )}
       {error && (
-        <div className="absolute left-1/2 top-1/2 z-30 max-w-md -translate-x-1/2 -translate-y-1/2 rounded border border-[#E4573D] bg-[#2A1512] px-4 py-2 text-[12px] text-[#FFD9D1]">
-          Gagal memuat data: {error}
+        <div className="absolute bottom-4 left-1/2 z-30 flex max-w-lg -translate-x-1/2 items-start gap-3 rounded border border-[#D6A64A] bg-[#241C0E] px-4 py-2 text-[11px] leading-relaxed text-[#F3D9A4] shadow-lg shadow-black/40">
+          <span>{error}</span>
+          <button
+            onClick={() => setError(null)}
+            aria-label="Tutup peringatan"
+            className="shrink-0 text-[14px] leading-none text-[#D6A64A] hover:text-[#F3D9A4]"
+          >
+            ×
+          </button>
         </div>
       )}
 
@@ -813,6 +962,153 @@ function Baris({ label, nilai }: { label: string; nilai: string }) {
       <span className="truncate text-right text-[#E9F0EC]" title={nilai}>
         {nilai}
       </span>
+    </div>
+  );
+}
+
+function ProvinsiPicker({
+  opsi,
+  nilai,
+  semua,
+  onPilih,
+}: {
+  opsi: ProvinsiInfo[];
+  nilai: string;
+  semua: string;
+  onPilih: (nama: string) => void;
+}) {
+  const [buka, setBuka] = useState(false);
+  const [cari, setCari] = useState("");
+  const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(
+    null,
+  );
+  const wadah = useRef<HTMLDivElement | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
+  const tombol = useRef<HTMLButtonElement | null>(null);
+
+  // Panel dirender lewat portal agar tidak terpotong oleh panel yang bisa di-scroll.
+  useEffect(() => {
+    if (!buka) return;
+    const tempatkan = () => {
+      const r = tombol.current?.getBoundingClientRect();
+      if (!r) return;
+      const tinggi = 300;
+      const bawah = r.bottom + 4;
+      const top =
+        bawah + tinggi > window.innerHeight ? Math.max(8, r.top - tinggi - 4) : bawah;
+      setPos({ left: r.left, top, width: r.width });
+    };
+    tempatkan();
+    const tutup = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (wadah.current?.contains(t) || panel.current?.contains(t)) return;
+      setBuka(false);
+    };
+    window.addEventListener("scroll", tempatkan, true);
+    window.addEventListener("resize", tempatkan);
+    document.addEventListener("mousedown", tutup);
+    return () => {
+      window.removeEventListener("scroll", tempatkan, true);
+      window.removeEventListener("resize", tempatkan);
+      document.removeEventListener("mousedown", tutup);
+    };
+  }, [buka]);
+
+  const hasil = useMemo(() => {
+    const q = cari.trim().toLowerCase();
+    if (!q) return opsi;
+    return opsi.filter(
+      (o) =>
+        o.nama.toLowerCase().includes(q) ||
+        o.ibu_kota.toLowerCase().includes(q),
+    );
+  }, [opsi, cari]);
+
+  const pilih = (nama: string) => {
+    onPilih(nama);
+    setBuka(false);
+    setCari("");
+  };
+
+  const kelasOpsi = (aktif: boolean) =>
+    `flex w-full items-baseline justify-between gap-2 px-2 py-1.5 text-left text-[12px] transition-colors ${
+      aktif ? "bg-[#1B2A25] text-[#F4F8F5]" : "text-[#C6D5CE] hover:bg-[#17251F]"
+    }`;
+
+  return (
+    <div className="relative mt-1.5" ref={wadah}>
+      <button
+        ref={tombol}
+        type="button"
+        onClick={() => setBuka((b) => !b)}
+        aria-expanded={buka}
+        aria-haspopup="listbox"
+        className="flex w-full items-center justify-between gap-2 rounded border border-[#35453F] bg-[#0C1513] px-2.5 py-1.5 text-left text-[12px] text-[#EFF4F1] hover:border-[#4A5C55]"
+      >
+        <span className="truncate">{nilai || semua}</span>
+        <span className="shrink-0 text-[9px] text-[#8FA49B]">{buka ? "▲" : "▼"}</span>
+      </button>
+
+      {buka &&
+        pos &&
+        createPortal(
+          <div
+            ref={panel}
+            style={{
+              position: "fixed",
+              left: pos.left,
+              top: pos.top,
+              width: pos.width,
+            }}
+            className="z-50 overflow-hidden rounded border border-[#35453F] bg-[#0C1513] shadow-xl shadow-black/60"
+          >
+            <div className="border-b border-[#27342F] p-1.5">
+              <input
+                autoFocus
+                value={cari}
+                onChange={(e) => setCari(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setBuka(false);
+                  if (e.key === "Enter" && hasil.length) pilih(hasil[0].nama);
+                }}
+                placeholder={`Cari provinsi (${opsi.length})`}
+                aria-label="Cari provinsi"
+                className="w-full rounded-sm border border-[#35453F] bg-[#121E1B] px-2 py-1 text-[12px] text-[#EFF4F1] outline-none placeholder:text-[#6C8078] focus:border-[#E4573D]"
+              />
+            </div>
+            <ul className="max-h-[240px] overflow-y-auto py-1" role="listbox">
+              <li>
+                <button type="button" onClick={() => pilih("")} className={kelasOpsi(!nilai)}>
+                  <span className="truncate">{semua}</span>
+                </button>
+              </li>
+              {hasil.map((o) => (
+                <li key={o.nama}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={nilai === o.nama}
+                    onClick={() => pilih(o.nama)}
+                    className={kelasOpsi(nilai === o.nama)}
+                  >
+                    <span className="truncate">{o.nama}</span>
+                    {o.ibu_kota && (
+                      <span className="shrink-0 text-[10px] text-[#72867E]">
+                        {o.ibu_kota}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              ))}
+              {!hasil.length && (
+                <li className="px-2 py-1.5 text-[11px] text-[#8FA49B]">
+                  Provinsi tidak ditemukan
+                </li>
+              )}
+            </ul>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
