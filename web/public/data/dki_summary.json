@@ -20,63 +20,63 @@
   "wilayah": "DKI Jakarta",
   "tahun": {
     "2020": {
-      "luas_total_ha": 165.34,
-      "jumlah_klaster": 55,
+      "luas_total_ha": 186.26,
+      "jumlah_klaster": 89,
       "luas_per_kabupaten_ha": {
         "Jakarta Utara": 122.72,
-        "Kepulauan Seribu": 42.62
+        "Kepulauan Seribu": 63.54
       },
-      "luas_kepulauan_seribu_ha": 42.62
+      "luas_kepulauan_seribu_ha": 63.54
     },
     "2021": {
-      "luas_total_ha": 168.07,
-      "jumlah_klaster": 51,
+      "luas_total_ha": 187.9,
+      "jumlah_klaster": 86,
       "luas_per_kabupaten_ha": {
         "Jakarta Utara": 125.17,
-        "Kepulauan Seribu": 42.9
+        "Kepulauan Seribu": 62.74
       },
-      "luas_kepulauan_seribu_ha": 42.9
+      "luas_kepulauan_seribu_ha": 62.74
     },
     "2022": {
-      "luas_total_ha": 171.14,
-      "jumlah_klaster": 53,
+      "luas_total_ha": 188.0,
+      "jumlah_klaster": 86,
       "luas_per_kabupaten_ha": {
         "Jakarta Utara": 128.6,
-        "Kepulauan Seribu": 42.54
+        "Kepulauan Seribu": 59.4
       },
-      "luas_kepulauan_seribu_ha": 42.54
+      "luas_kepulauan_seribu_ha": 59.4
     },
     "2023": {
-      "luas_total_ha": 174.22,
-      "jumlah_klaster": 49,
+      "luas_total_ha": 190.92,
+      "jumlah_klaster": 82,
       "luas_per_kabupaten_ha": {
         "Jakarta Utara": 131.18,
-        "Kepulauan Seribu": 43.04
+        "Kepulauan Seribu": 59.74
       },
-      "luas_kepulauan_seribu_ha": 43.04
+      "luas_kepulauan_seribu_ha": 59.74
     },
     "2024": {
-      "luas_total_ha": 177.53,
-      "jumlah_klaster": 47,
+      "luas_total_ha": 193.04,
+      "jumlah_klaster": 77,
       "luas_per_kabupaten_ha": {
         "Jakarta Utara": 134.37,
-        "Kepulauan Seribu": 43.16
+        "Kepulauan Seribu": 58.67
       },
-      "luas_kepulauan_seribu_ha": 43.16
+      "luas_kepulauan_seribu_ha": 58.67
     },
     "2025": {
-      "luas_total_ha": 173.87,
-      "jumlah_klaster": 61,
+      "luas_total_ha": 189.73,
+      "jumlah_klaster": 94,
       "luas_per_kabupaten_ha": {
         "Jakarta Utara": 129.49,
-        "Kepulauan Seribu": 44.38
+        "Kepulauan Seribu": 60.24
       },
-      "luas_kepulauan_seribu_ha": 44.38
+      "luas_kepulauan_seribu_ha": 60.24
     }
   },
   "perubahan_2020_2024": {
-    "luas_ha": 12.19,
-    "persen": 7.37,
+    "luas_ha": 6.78,
+    "persen": 3.64,
     "catatan": "Satu sumber yang sama untuk kedua tahun (GMW v4.1.12)"
   },
   "pembanding_resmi": {
