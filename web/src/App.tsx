@@ -303,6 +303,10 @@ export default function App() {
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
+    // Hook untuk skrip benchmark (scripts/bench_web.mjs): ukur waktu render,
+    // FPS, dan kesiapan sumber data tanpa mengubah perilaku aplikasi.
+    (window as unknown as { __map?: maplibregl.Map }).__map = map;
+
     const elemenPopup = document.createElement("div");
     popupEl.current = elemenPopup;
     popup.current = new maplibregl.Popup({
