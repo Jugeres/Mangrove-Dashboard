@@ -29,23 +29,23 @@ RAW = ROOT / "data" / "raw"
 # (nama arsip, URL, hasil akhir di RAW, jenis, ukuran minimum hasil dalam MB)
 # Ukuran minimum diambil dari berkas lokal yang sudah terverifikasi, supaya
 # berkas terpotong tidak dianggap selesai.
+TAHUN_GMW = (2020, 2021, 2022, 2023, 2024, 2025)
+
+
+def entri_gmw(tahun: int) -> tuple[str, str, str, str, float]:
+    nama = f"_gmw_v4112_{tahun}.gpkg"
+    return (
+        nama + ".gz",
+        "https://zenodo.org/records/21346457/files/"
+        f"gmw_v4112_{tahun}_mng_ext_cntry_info_vec.gpkg.gz?download=1",
+        nama,
+        "gzip",
+        700,
+    )
+
+
 DOWNLOADS = [
-    (
-        "_gmw_v4112_2020.gpkg.gz",
-        "https://zenodo.org/records/21346457/files/"
-        "gmw_v4112_2020_mng_ext_cntry_info_vec.gpkg.gz?download=1",
-        "_gmw_v4112_2020.gpkg",
-        "gzip",
-        700,
-    ),
-    (
-        "_gmw_v4112_2024.gpkg.gz",
-        "https://zenodo.org/records/21346457/files/"
-        "gmw_v4112_2024_mng_ext_cntry_info_vec.gpkg.gz?download=1",
-        "_gmw_v4112_2024.gpkg",
-        "gzip",
-        700,
-    ),
+    *(entri_gmw(t) for t in TAHUN_GMW),
     (
         "_gadm41_IDN_2.json.zip",
         "https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_IDN_2.json.zip",

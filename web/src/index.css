@@ -12,39 +12,278 @@ body,
   margin: 0;
 }
 
+/* Tema atlas: laut pucat, daratan buff, mangrove hijau tua, kertas panel. */
+:root {
+  color-scheme: light;
+  --laut: #cfddd6;
+  --laut-garis: #bccfc6;
+  --daratan: #f5f0de;
+  --mangrove: #1d5a45;
+  --mangrove-2: #51816d;
+  --kertas: #faf9f2;
+  --kertas-2: #fdfcf6;
+  --garis: #dde4d7;
+  --garis-kuat: #c3cfc3;
+  --tinta: #16241f;
+  --tinta-2: #41564c;
+  --redup: #5e7268;
+  --samar: #8aa095;
+  --merah: #a6372a;
+  --amber: #8a5f2a;
+  --kolom: #fdfcf6;
+  --trek: #e7ece2;
+  --aktif: #1d5a45;
+  --aktif-teks: #f4f7ee;
+  --bayang: 0 10px 26px rgba(21, 40, 32, 0.14);
+  --bayang-kecil: 0 4px 12px rgba(21, 40, 32, 0.14);
+}
+
+[data-tema="gelap"] {
+  color-scheme: dark;
+  --laut: #09130f;
+  --laut-garis: #16241e;
+  --daratan: #253830;
+  --mangrove: #5cb392;
+  --mangrove-2: #3e7d66;
+  --kertas: #13221d;
+  --kertas-2: #16281f;
+  --garis: #26352e;
+  --garis-kuat: #33443b;
+  --tinta: #ecf3ee;
+  --tinta-2: #bdd0c5;
+  --redup: #93a99c;
+  --samar: #72887c;
+  --merah: #e2795f;
+  --amber: #d9a96b;
+  --kolom: #0f1916;
+  --trek: #26352e;
+  --aktif: #5cb392;
+  --aktif-teks: #09130f;
+  --bayang: 0 10px 26px rgba(0, 0, 0, 0.5);
+  --bayang-kecil: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
 body {
   font-family: var(--font-display);
-  background: #0b1311;
-  color: #e9f0ec;
+  background: var(--laut);
+  color: var(--tinta-2);
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- panel & kartu ---------- */
+.sheet {
+  background: var(--kertas);
+  border: 1px solid var(--garis-kuat);
+  border-radius: 14px;
+  box-shadow: var(--bayang);
+}
+
+.kartu {
+  background: var(--kertas);
+  border: 1px solid var(--garis-kuat);
+  border-radius: 10px;
+  box-shadow: var(--bayang-kecil);
+}
+
+.sheet-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--garis-kuat) transparent;
+}
+
+.sheet-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.sheet-scroll::-webkit-scrollbar-thumb {
+  background: var(--garis-kuat);
+  border-radius: 8px;
+}
+
+.garis {
+  height: 1px;
+  background: var(--garis);
+}
+
+/* ---------- tipografi ---------- */
+.label {
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: var(--redup);
+}
+
+.meta {
+  font-size: 8.5px;
+  line-height: 1.45;
+  color: var(--samar);
+}
+
+.tinta {
+  color: var(--tinta);
+}
+
+.tinta-2 {
+  color: var(--tinta-2);
+}
+
+.redup {
+  color: var(--redup);
+}
+
+.samar {
+  color: var(--samar);
+}
+
+.merah {
+  color: var(--merah);
+}
+
+.amber {
+  color: var(--amber);
+}
+
+.angka-hero {
+  font-size: 36px;
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- kontrol ---------- */
+.medan {
+  background: var(--kolom);
+  border: 1px solid var(--garis-kuat);
+  border-radius: 8px;
+  transition: border-color 0.15s ease;
+}
+
+.medan:hover {
+  border-color: var(--mangrove-2);
+}
+
+.tab {
+  padding-bottom: 9px;
+  border-bottom: 2px solid transparent;
+  color: var(--redup);
+  font-size: 11.5px;
+  transition: color 0.15s ease;
+}
+
+.tab:hover {
+  color: var(--tinta-2);
+}
+
+.tab-aktif {
+  border-color: var(--mangrove);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.swatch-peta {
+  position: relative;
+  height: 40px;
+  width: 88px;
+  border-radius: 10px;
+  border: 1px solid var(--garis-kuat);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.swatch-peta:hover {
+  border-color: var(--mangrove-2);
+}
+
+.swatch-aktif {
+  border: 1.5px solid var(--mangrove);
+}
+
+.cek {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 10.5px;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+.cek-kotak {
+  display: flex;
+  height: 13px;
+  width: 13px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1.2px solid var(--garis-kuat);
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.cek-aktif .cek-kotak {
+  background: var(--mangrove);
+  border-color: var(--mangrove);
+  color: var(--aktif-teks);
+}
+
+/* ---------- legenda & skala ---------- */
+.legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--tinta-2);
+}
+
+.skala-bar {
+  display: flex;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.zoom-tombol {
+  display: flex;
+  height: 34px;
+  width: 34px;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--tinta-2);
+  transition: background 0.12s ease;
+}
+
+.zoom-tombol:hover {
+  background: var(--trek);
+}
+
+.laut-nama {
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
+  color: var(--samar);
+  white-space: nowrap;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* ---------- kontrol MapLibre ---------- */
 .maplibregl-ctrl-attrib {
   font-family: var(--font-display);
   font-size: 10px;
-  background: rgba(14, 23, 21, 0.85) !important;
-  color: #8fa49b !important;
+  background: color-mix(in srgb, var(--kertas) 88%, transparent) !important;
+  color: var(--redup) !important;
+  border-radius: 8px;
 }
 
 .maplibregl-ctrl-attrib a {
-  color: #d6a64a !important;
+  color: var(--mangrove) !important;
 }
 
-.maplibregl-ctrl-group {
-  background: #121e1b !important;
-  border: 1px solid #2c3b35 !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+.maplibregl-ctrl-attrib-button {
+  filter: none;
 }
 
-.maplibregl-ctrl-group button + button {
-  border-top: 1px solid #27342f !important;
-}
-
-.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-  filter: invert(1) opacity(0.72);
-}
-
-/* Popup detail klaster: mengikuti titik klik, bukan panel tetap. */
+/* Popup detail klaster: menempel di titik klik, bukan panel tetap. */
 .klaster-popup .maplibregl-popup-content {
   background: transparent;
   box-shadow: none;
@@ -56,13 +295,26 @@ body {
   display: none;
 }
 
+.grup-sumber summary::-webkit-details-marker {
+  display: none;
+}
+
+.panah-sumber {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.grup-sumber[open] .panah-sumber {
+  transform: rotate(90deg);
+}
+
 select option {
-  background: #0c1513;
-  color: #e9f0ec;
+  background: var(--kolom);
+  color: var(--tinta);
 }
 
 :focus-visible {
-  outline: 2px solid #e4573d;
+  outline: 2px solid var(--mangrove);
   outline-offset: 2px;
 }
 
