@@ -6,7 +6,7 @@ import type * as GeoJSON from "geojson";
 type Tahun = 2020 | 2021 | 2022 | 2023 | 2024 | 2025;
 type Basemap = "atlas" | "satelit" | "topografi";
 type Tema = "terang" | "gelap";
-type LayerKey = "mangrove" | "karbon" | "batas";
+type LayerKey = "mangrove" | "karbon" | "batas" | "klaster";
 type Cakupan = "java" | "idn";
 
 type Sumber = {
@@ -69,6 +69,9 @@ type Props = {
   serapan_tahunan_tco2e?: number;
   status?: string;
   source?: string;
+  wilayah?: string;
+  cluster?: number;
+  siluet_k?: number;
 };
 
 type FC = GeoJSON.FeatureCollection<GeoJSON.Geometry, Props>;
@@ -161,6 +164,13 @@ const PETA = {
     karbon: [0, "#1b3a2d", 8000, "#3e7d66", 60000, "#a7f0d2"],
   },
 } as const;
+
+// Warna preview klaster provinsi (output Random Forest): dua kelompok hasil
+// clustering (0 dan 1). Warna ketiga untuk nilai tak dikenal.
+const CLUSTER_PETA: Record<Tema, [string, string, string]> = {
+  terang: ["#3f7f66", "#c08a45", "#7a8f85"],
+  gelap: ["#4e9c7c", "#d1a066", "#5f7a6e"],
+};
 
 const LAUT: { nama: string; koord: [number, number] }[] = [
   { nama: "Laut China Selatan", koord: [108.5, 13.4] },
@@ -371,10 +381,13 @@ export default function App() {
     mangrove: true,
     karbon: false,
     batas: true,
+    klaster: false,
   });
   const [summary, setSummary] = useState<Summary | null>(null);
   const [batas, setBatas] = useState<FC>(EMPTY);
   const [data, setData] = useState<Record<string, FC | null>>({});
+  const [klasterProvinsi, setKlasterProvinsi] = useState<FC | null>(null);
+  const [memuatKlaster, setMemuatKlaster] = useState(false);
   const [petaSiap, setPetaSiap] = useState(false);
   const [ringkasSiap, setRingkasSiap] = useState(false);
   const [memuatKunci, setMemuatKunci] = useState<string | null>(null);
@@ -439,6 +452,28 @@ export default function App() {
         source: "batas",
         paint: {
           "fill-color": PETA.terang.daratan,
+        },
+      });
+
+      // Preview klaster provinsi (Random Forest): choropleth di atas daratan,
+      // di bawah layer mangrove.
+      map.addSource("klaster-provinsi", { type: "geojson", data: EMPTY });
+      map.addLayer({
+        id: "klaster-provinsi-fill",
+        type: "fill",
+        source: "klaster-provinsi",
+        layout: { visibility: "none" },
+        paint: {
+          "fill-color": [
+            "match",
+            ["get", "cluster"],
+            0,
+            CLUSTER_PETA.terang[0],
+            1,
+            CLUSTER_PETA.terang[1],
+            CLUSTER_PETA.terang[2],
+          ],
+          "fill-opacity": 0.42,
         },
       });
 
@@ -613,6 +648,24 @@ export default function App() {
     } as FC);
   }, [geojson, provinsi, petaSiap]);
 
+  // Preview klaster provinsi (output Random Forest, 34 provinsi). Dimuat sekali
+  // saat pertama kali diaktifkan agar tidak membebani pemuatan awal.
+  useEffect(() => {
+    if (!layer.klaster || klasterProvinsi || memuatKlaster) return;
+    setMemuatKlaster(true);
+    ambilJson<FC>("/data/mvp_cluster_provinsi.geojson")
+      .then(setKlasterProvinsi)
+      .catch(() => setKlasterProvinsi(EMPTY))
+      .finally(() => setMemuatKlaster(false));
+  }, [layer.klaster, klasterProvinsi, memuatKlaster]);
+
+  useEffect(() => {
+    if (!petaSiap) return;
+    (peta.current?.getSource("klaster-provinsi") as GeoJSONSource | undefined)?.setData(
+      klasterProvinsi ?? EMPTY,
+    );
+  }, [klasterProvinsi, petaSiap]);
+
   // Tema + peta dasar: warna kanvas, daratan, gratikul, dan layer data.
   useEffect(() => {
     if (!petaSiap) return;
@@ -634,6 +687,17 @@ export default function App() {
       ["get", "karbon_biomassa_tco2e"],
       ...w.karbon,
     ] as never);
+
+    const c = CLUSTER_PETA[tema];
+    m.setPaintProperty("klaster-provinsi-fill", "fill-color", [
+      "match",
+      ["get", "cluster"],
+      0,
+      c[0],
+      1,
+      c[1],
+      c[2],
+    ]);
 
     const petaDasar = (id: string, aktif: boolean) =>
       m.setLayoutProperty(id, "visibility", aktif ? "visible" : "none");
@@ -695,6 +759,7 @@ export default function App() {
     nyala("mangrove-karbon", layer.mangrove && layer.karbon);
     nyala("mangrove-line", layer.mangrove);
     nyala("batas-line", layer.batas);
+    nyala("klaster-provinsi-fill", layer.klaster);
   }, [layer, petaSiap]);
 
   const faktorSerapan = summary?.karbon.faktor_serapan_tCO2e_per_ha_tahun ?? 0;
@@ -830,7 +895,7 @@ export default function App() {
       />
 
       {/* Sheet kiri: identitas, angka utama, kontrol. */}
-      <aside className="sheet sheet-scroll absolute bottom-5 left-5 top-5 z-20 flex w-[336px] flex-col overflow-y-auto px-5 py-4">
+      <aside className="sheet sheet-scroll absolute bottom-5 left-5 top-5 z-20 flex w-[336px] flex-col overflow-y-auto px-5 py-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <Mark />
@@ -957,7 +1022,7 @@ export default function App() {
         <div className="garis my-2.5" />
 
         <div>
-          <p className="label mb-1.5">Layer</p>
+          <p className="label mb-1">Layer</p>
           <Cek
             label="Klaster mangrove"
             aktif={layer.mangrove}
@@ -972,6 +1037,11 @@ export default function App() {
             label="Gradasi cadangan karbon"
             aktif={layer.karbon}
             onUbah={(v) => setLayer((s) => ({ ...s, karbon: v }))}
+          />
+          <Cek
+            label="Klaster provinsi (RF)"
+            aktif={layer.klaster}
+            onUbah={(v) => setLayer((s) => ({ ...s, klaster: v }))}
           />
         </div>
 
@@ -1004,6 +1074,10 @@ export default function App() {
               permukaan saja; akar dan SOC tidak termasuk.
             </p>
             <p className="amber">Seluruh angka indikatif, belum divalidasi lapangan.</p>
+            <p>
+              Layer preview klaster provinsi (Random Forest): 34 provinsi, belum
+              mencakup 4 DOB Papua. Warna = kelompok cluster (0/1), siluet k ≈ 0,435.
+            </p>
           </div>
         </details>
       </aside>
@@ -1121,6 +1195,21 @@ export default function App() {
                 style={{ borderTop: "1px solid var(--samar)" }}
               />
               Batas provinsi
+            </span>
+          )}
+          {layer.klaster && (
+            <span className="legenda-item">
+              <span className="flex gap-1">
+                <span
+                  className="h-3 w-3"
+                  style={{ background: CLUSTER_PETA[tema][0], borderRadius: 2 }}
+                />
+                <span
+                  className="h-3 w-3"
+                  style={{ background: CLUSTER_PETA[tema][1], borderRadius: 2 }}
+                />
+              </span>
+              Klaster provinsi (RF)
             </span>
           )}
         </div>
